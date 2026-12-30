@@ -114,3 +114,30 @@ An independent technical audit of the initially packaged ZIP (integrity, SHA-256
 8. **Evidence correction.** The original `03_Vercel_Deployment.png` and `04_Live_Dashboard.png` were identical screenshots of the same page. Replaced `03_Vercel_Deployment.png` with genuine, distinct deployment-status evidence (real `vercel inspect` output showing deployment ID, Ready status, build duration, and aliases) captured after the final redeploy.
 
 Full regression after all fixes: **155/155 tests passed**, `ruff check` clean, pipeline re-run twice with byte-identical output, clean-room ZIP extraction re-verified.
+
+## 11. GitHub Actions runner-dispatch investigation (genuine external blocker, unresolved)
+
+After the corrections above, `.github/workflows/ci.yml`'s job remained `queued` with `runner_id: null` across every push to `main` - never picked up by a GitHub-hosted `ubuntu-latest` runner. This section documents the full, evidence-based investigation of that blocker, since it could not be resolved within this session.
+
+**Ruled out, with evidence (all via `gh api`):**
+- GitHub platform outage - `githubstatus.com` showed all systems/Actions operational throughout.
+- Repo/workflow misconfiguration - repo not disabled/archived; workflow `state: "active"`; `actions/permissions` → `enabled: true, allowed_actions: "all"`.
+- Organization policy - zero org memberships on this personal account.
+- Self-hosted runner misconfiguration - none registered, none expected for the standard path.
+- Stuck/concurrent jobs holding a slot - prior runs cleanly `completed/cancelled`.
+- API rate limiting - `4991/5000` remaining throughout.
+- Malformed trigger/actor - `event: "push"`, `actor`/`triggering_actor` both correctly `areehamaqbool95-coder`.
+- Account-visible restriction - the account owner personally inspected the Actions run page, Billing settings, and account security pages in her own authenticated browser session and found no verification prompt, payment restriction, or account warning. GitHub Free is active, email verified.
+
+**Self-hosted runner test (this session, per the account owner's explicit direction, advisor-reviewed beforehand):**
+A disposable, ephemeral, repository-scoped self-hosted runner was registered and run as a Docker container (`mcr.microsoft.com/playwright/python:v1.49.0-noble`) on the local development machine, specifically to test whether the blocker was about *hosted-runner allocation* specifically or something broader:
+- Registration token obtained via `POST /repos/.../actions/runners/registration-token` (repo-scoped, short-lived) - no long-lived personal token, no Vercel credentials, and no host files were exposed to the container (no `-v` volume mounts; the workflow's own `actions/checkout` step authenticates with its own short-lived, job-scoped `GITHUB_TOKEN` provided by the Actions service at execution time, not any credential from this machine).
+- Runner registered successfully, connected to GitHub, and reported **`status: online`, `busy: false`** - confirming self-hosted runner registration is **not** restricted on this account.
+- A separate, `workflow_dispatch`-only temporary workflow (`ci-temp-selfhosted.yml`, never triggered by `push`, so it could not interfere with the standard `ci.yml` path) was dispatched against this runner.
+- **The job was never assigned to the runner either** - it sat `queued` with a perfectly label-matched, idle, online runner available for over 5 minutes, identical to the hosted-runner symptom.
+
+**Conclusion**: this decisively shows the blocker is not about *runner availability or type* - it is at GitHub's job-**dispatch** layer for this specific repository/account, upstream of both hosted and self-hosted runner assignment. No runner this session could register (self-hosted or otherwise) can route around a dispatch-layer block. This is consistent with a silent, account-level Actions review/abuse-prevention flag that does not surface any user-facing banner - a known category of GitHub issue whose only documented resolution path is a GitHub Support ticket (support.github.com, free), not a configuration change available to the repository owner or an automated session.
+
+**Cleanup performed**: workflow run cancelled; runner explicitly deregistered via `DELETE /repos/.../actions/runners/{id}` and confirmed removed (`total_count: 0`); Docker container stopped and removed; the large container image removed to reclaim disk space; temporary log files deleted; the temporary workflow file removed from the repository (standard `ci.yml` was never modified and remains the only CI workflow). No application source, test, or deployment was changed by this investigation.
+
+**What this means for the submission**: `Evidence/01_CI_CD_Pipeline.png` (a screenshot of an actual green Actions run) remains genuinely unobtainable within this session and is correctly absent rather than fabricated or substituted with a misleading image. Every other verification in this document - 155/155 local tests, deterministic pipeline, clean-room ZIP extraction, the live Vercel deployment - is complete and does not depend on this GitHub Actions run.
