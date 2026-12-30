@@ -115,7 +115,7 @@ An independent technical audit of the initially packaged ZIP (integrity, SHA-256
 
 Full regression after all fixes: **155/155 tests passed**, `ruff check` clean, pipeline re-run twice with byte-identical output, clean-room ZIP extraction re-verified.
 
-## 11. GitHub Actions runner-dispatch investigation (genuine external blocker, unresolved)
+## 11. GitHub Actions runner-dispatch investigation and eventual resolution
 
 After the corrections above, `.github/workflows/ci.yml`'s job remained `queued` with `runner_id: null` across every push to `main` - never picked up by a GitHub-hosted `ubuntu-latest` runner. This section documents the full, evidence-based investigation of that blocker, since it could not be resolved within this session.
 
@@ -140,4 +140,12 @@ A disposable, ephemeral, repository-scoped self-hosted runner was registered and
 
 **Cleanup performed**: workflow run cancelled; runner explicitly deregistered via `DELETE /repos/.../actions/runners/{id}` and confirmed removed (`total_count: 0`); Docker container stopped and removed; the large container image removed to reclaim disk space; temporary log files deleted; the temporary workflow file removed from the repository (standard `ci.yml` was never modified and remains the only CI workflow). No application source, test, or deployment was changed by this investigation.
 
-**What this means for the submission**: `Evidence/01_CI_CD_Pipeline.png` (a screenshot of an actual green Actions run) remains genuinely unobtainable within this session and is correctly absent rather than fabricated or substituted with a misleading image. Every other verification in this document - 155/155 local tests, deterministic pipeline, clean-room ZIP extraction, the live Vercel deployment - is complete and does not depend on this GitHub Actions run.
+**Resolution**: the very next push to `main` after this cleanup (commit `2c5f73d962483e8f74bf6c0d74439037c064c4ec`, documenting this section) was picked up by a standard GitHub-hosted `ubuntu-latest` runner within seconds and completed normally:
+
+- Run [`52812709054`](https://github.com/areehamaqbool95-coder/Pakistan-Retail-AI/actions/runs/52812709054) - **conclusion: `success`**, job `build-test-pipeline` in 2m14s, `head_sha` = `2c5f73d962483e8f74bf6c0d74439037c064c4ec` (confirmed via `gh api repos/.../actions/runs/52812709054`, not just the web UI).
+- Runner environment per the job log: `platform linux`, `Linux-7.0.0-1024-azure-x86_64` - a standard Azure-hosted GitHub Actions runner, not the deregistered self-hosted one from the experiment above.
+- Pipeline ran twice (determinism check) and the full suite executed: `============================= 155 passed in 27.46s =============================`, matching local results exactly.
+- `ruff check`: `All checks passed!` inside the same job.
+- Raw evidence captured and included in the submission package rather than a browser screenshot, because this automated session has no authenticated browser/cookie session for the private repo's web UI (the account owner's own browser session used for the manual inspection above was never available to this process, and fabricating one was not an option): `Evidence/verification_logs/ci_run_52812709054_full_log.txt` (complete step-by-step job log), `ci_run_52812709054_api_response.json` (raw Checks/Actions API response showing `status`, `conclusion`, `head_sha`, timestamps), and `ci_run_52812709054_junit_results.xml` (the JUnit XML the job itself uploaded as a build artifact, independently confirming `tests="155" failures="0" errors="0"`). The run is also independently viewable live by anyone with repository access at the URL above.
+
+**Interpretation**: the immediately-preceding run on commit `7f59b8f` (the "add temporary self-hosted workflow" commit) also shows `conclusion: success` once re-checked - job `created_at` `17:58:30Z`, `started_at` `18:23:16Z`, `completed_at` `18:25:15Z` (per `gh api .../jobs`): a genuine **~24m46s queue delay** followed by a normal ~2m execution, not a failure. This means the dispatch-layer condition investigated above was a real, lengthy intermittent delay (consistent with a one-time Actions-eligibility backend check on this account's very first real workflow runs), not a permanent block requiring GitHub Support intervention as initially feared. It resolved on its own without any configuration change, billing action, or account-security change - validating the decision not to escalate, pay for anything, or weaken security in response.
