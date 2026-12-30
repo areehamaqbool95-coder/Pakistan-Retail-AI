@@ -80,11 +80,16 @@
         "Manager Agent",
         "Data Analyst Agent",
         "Classification Agent",
+        "Knowledge Agent",
         "Recommendation Agent"
       ],
       "entities": {},
-      "answer": "Prioritize quality review for Earbuds: it has the highest defect review rate at 33.04% (37 of 112 linked reviews). Revenue context: Cooler accounts for PKR 24,508,150 in the filtered scope, so any quality or fulfillment issue on it has outsized revenue exposure relative to lower-revenue SKUs. These are data-driven suggestions for management review, not confirmed root causes, guaranteed outcomes, ROI projections, or a determination of any individual customer's warranty/refund eligibility.",
-      "citations": [],
+      "answer": "Prioritize quality review for Earbuds: it has the highest defect review rate at 33.04% (37 of 112 linked reviews). Revenue context: Cooler accounts for PKR 24,508,150 in the filtered scope, so any quality or fulfillment issue on it has outsized revenue exposure relative to lower-revenue SKUs. Align any customer-facing action with existing policy rather than ad hoc promises: Opened earbuds cannot be returned for a change of mind. Defective products are covered under warranty policies. Audio products have a six-month warranty. All other products have a twelve-month warranty. After seven days, eligible products qualify for repair du These are data-driven suggestions for management review, not confirmed root causes, guaranteed outcomes, ROI projections, or a determination of any individual customer's warranty/refund eligibility.",
+      "citations": [
+        "Product_Catalog.txt",
+        "Return_Policy.txt",
+        "Warranty_Policy.txt"
+      ],
       "warnings": [],
       "trace": [
         {
@@ -103,9 +108,14 @@
           "summary": "Review category counts: {'Positive Feedback': 639, 'Delivery': 190, 'Product Defect': 184, 'Billing': 102, 'Order Fulfillment': 85}. Highest defect RATE: Earbuds (33.04%, 37/112 reviews). Most defect complaints by raw COUNT: Earbuds (37 defect reviews). Rate and raw count are reported separately because they can rank products differently when total review volume per product varies."
         },
         {
+          "agent": "Knowledge Agent",
+          "status": "ok",
+          "summary": "[targeted follow-up for Recommendation Agent] Opened earbuds cannot be returned for a change of mind. Defective products are covered under warranty policies. Audio products have a six-month warranty. All other products have a twelve-month warranty. After seven days, eligible products qualify for repair during their warranty period. Products with confirmed manufacturing defects reported within seven days of delivery qualify for replacement."
+        },
+        {
           "agent": "Recommendation Agent",
           "status": "ok",
-          "summary": "Prioritize quality review for Earbuds: it has the highest defect review rate at 33.04% (37 of 112 linked reviews). Revenue context: Cooler accounts for PKR 24,508,150 in the filtered scope, so any quality or fulfillment issue on it has outsized revenue exposure relative to lower-revenue SKUs. These are data-driven suggestions for management review, not confirmed root causes, guaranteed outcomes, ROI projections, or a determination of any individual customer's warranty/refund eligibility."
+          "summary": "Prioritize quality review for Earbuds: it has the highest defect review rate at 33.04% (37 of 112 linked reviews). Revenue context: Cooler accounts for PKR 24,508,150 in the filtered scope, so any quality or fulfillment issue on it has outsized revenue exposure relative to lower-revenue SKUs. Align any customer-facing action with existing policy rather than ad hoc promises: Opened earbuds cannot be returned for a change of mind. Defective products are covered under warranty policies. Audio products have a six-month warranty. All other products have a twelve-month warranty. After seven days, eligible products qualify for repair du These are data-driven suggestions for management review, not confirmed root causes, guaranteed outcomes, ROI projections, or a determination of any individual customer's warranty/refund eligibility."
         }
       ]
     },
@@ -151,14 +161,17 @@
         "Manager Agent",
         "Classification Agent",
         "Knowledge Agent",
+        "Knowledge Agent",
         "Recommendation Agent"
       ],
       "entities": {},
-      "answer": "Prioritize quality review for Earbuds: it has the highest defect review rate at 33.04% (37 of 112 linked reviews). These are data-driven suggestions for management review, not confirmed root causes, guaranteed outcomes, ROI projections, or a determination of any individual customer's warranty/refund eligibility.",
-      "citations": [],
-      "warnings": [
-        "partial_or_no_data"
+      "answer": "Prioritize quality review for Earbuds: it has the highest defect review rate at 33.04% (37 of 112 linked reviews). Align any customer-facing action with existing policy rather than ad hoc promises: Opened earbuds cannot be returned for a change of mind. Defective products are covered under warranty policies. Audio products have a six-month warranty. All other products have a twelve-month warranty. After seven days, eligible products qualify for repair du These are data-driven suggestions for management review, not confirmed root causes, guaranteed outcomes, ROI projections, or a determination of any individual customer's warranty/refund eligibility.",
+      "citations": [
+        "Product_Catalog.txt",
+        "Return_Policy.txt",
+        "Warranty_Policy.txt"
       ],
+      "warnings": [],
       "trace": [
         {
           "agent": "Manager Agent",
@@ -177,9 +190,14 @@
           "injection_flags": []
         },
         {
+          "agent": "Knowledge Agent",
+          "status": "ok",
+          "summary": "[targeted follow-up for Recommendation Agent] Opened earbuds cannot be returned for a change of mind. Defective products are covered under warranty policies. Audio products have a six-month warranty. All other products have a twelve-month warranty. After seven days, eligible products qualify for repair during their warranty period. Products with confirmed manufacturing defects reported within seven days of delivery qualify for replacement."
+        },
+        {
           "agent": "Recommendation Agent",
           "status": "ok",
-          "summary": "Prioritize quality review for Earbuds: it has the highest defect review rate at 33.04% (37 of 112 linked reviews). These are data-driven suggestions for management review, not confirmed root causes, guaranteed outcomes, ROI projections, or a determination of any individual customer's warranty/refund eligibility."
+          "summary": "Prioritize quality review for Earbuds: it has the highest defect review rate at 33.04% (37 of 112 linked reviews). Align any customer-facing action with existing policy rather than ad hoc promises: Opened earbuds cannot be returned for a change of mind. Defective products are covered under warranty policies. Audio products have a six-month warranty. All other products have a twelve-month warranty. After seven days, eligible products qualify for repair du These are data-driven suggestions for management review, not confirmed root causes, guaranteed outcomes, ROI projections, or a determination of any individual customer's warranty/refund eligibility."
         }
       ]
     }

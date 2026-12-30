@@ -69,6 +69,16 @@ def _error_response(status_code: int, message: str) -> JSONResponse:
     return JSONResponse(status_code=status_code, content={"error": message})
 
 
+def _log_and_generic_error(status_code: int, context: str, exc: Exception) -> JSONResponse:
+    """Logs the real exception server-side only; the client only ever sees a
+    generic, non-identifying message. Raw exception text (which can embed
+    local filesystem paths, e.g. a FileNotFoundError on a Windows dev
+    machine) must never reach the response body."""
+    print(f"[{context}] {type(exc).__name__}: {exc}")
+    traceback.print_exc()
+    return _error_response(status_code, f"{context}. Please try again shortly.")
+
+
 # ---------------------------------------------------------------- schemas --
 class ClassifyRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=2000)
@@ -94,7 +104,7 @@ def health():
                 "status": "degraded",
                 "ready": False,
                 "rag_backend": RAG_BACKEND,
-                "error": _init_error,
+                "error": "Initialization failed; see server logs for details.",
             },
         )
     return {
@@ -117,8 +127,8 @@ def get_analytics(
 ):
     try:
         orch = get_orchestrator()
-    except Exception as e:
-        return _error_response(503, f"Analytics engine unavailable: {e}")
+    except Exception as e:  # noqa: BLE001
+        return _log_and_generic_error(503, "Analytics engine unavailable", e)
 
     if city and city not in ALLOWED_CITIES:
         raise HTTPException(
@@ -167,8 +177,8 @@ def get_analytics(
 def get_complaints():
     try:
         orch = get_orchestrator()
-    except Exception as e:
-        return _error_response(503, f"Analytics engine unavailable: {e}")
+    except Exception as e:  # noqa: BLE001
+        return _log_and_generic_error(503, "Analytics engine unavailable", e)
     return {
         "category_counts": orch.analytics["reviews"]["category_counts"],
         "needs_review_count": orch.analytics["reviews"]["needs_review_count"],
@@ -201,13 +211,12 @@ def classify(req: ClassifyRequest):
 def rag(req: RagRequest):
     try:
         orch = get_orchestrator()
-    except Exception as e:
-        return _error_response(503, f"Knowledge engine unavailable: {e}")
+    except Exception as e:  # noqa: BLE001
+        return _log_and_generic_error(503, "Knowledge engine unavailable", e)
     try:
         return orch.rag.answer(req.query, top_k=req.top_k)
-    except Exception:  # noqa: BLE001
-        traceback.print_exc()
-        return _error_response(500, "Unexpected error answering the policy question.")
+    except Exception as e:  # noqa: BLE001
+        return _log_and_generic_error(500, "Unexpected error answering the policy question", e)
 
 
 # -------------------------------------------------------------------- ask --
@@ -215,13 +224,12 @@ def rag(req: RagRequest):
 def ask(req: AskRequest):
     try:
         orch = get_orchestrator()
-    except Exception as e:
-        return _error_response(503, f"Multi-agent system unavailable: {e}")
+    except Exception as e:  # noqa: BLE001
+        return _log_and_generic_error(503, "Multi-agent system unavailable", e)
     try:
         r = orch.handle(req.query)
-    except Exception:  # noqa: BLE001
-        traceback.print_exc()
-        return _error_response(500, "Unexpected error processing the request.")
+    except Exception as e:  # noqa: BLE001
+        return _log_and_generic_error(500, "Unexpected error processing the request", e)
     return {
         "query": r.query,
         "routed_to": r.routed_to,

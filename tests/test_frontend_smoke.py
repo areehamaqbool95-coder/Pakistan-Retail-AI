@@ -36,7 +36,7 @@ def live_server():
     base_url = f"http://127.0.0.1:{port}"
     import urllib.request
 
-    for _ in range(60):
+    for _ in range(10):
         try:
             urllib.request.urlopen(base_url + "/api/health", timeout=1)
             break
@@ -44,7 +44,23 @@ def live_server():
             time.sleep(1)
     else:
         proc.terminate()
-        pytest.fail("Server did not become healthy in time")
+        pytest.fail("Server process did not start in time")
+
+    # /api/health reports cached readiness without forcing initialization
+    # (by design - a health probe shouldn't pay full pipeline/RAG-build cost
+    # on every ping), so wait on the endpoint that actually triggers and
+    # completes orchestrator construction before handing the server to a
+    # test that expects live KPI data to already be queryable.
+    for _ in range(60):
+        try:
+            resp = urllib.request.urlopen(base_url + "/api/analytics", timeout=10)
+            if resp.status == 200:
+                break
+        except Exception:
+            time.sleep(1)
+    else:
+        proc.terminate()
+        pytest.fail("Orchestrator did not become ready (via /api/analytics) in time")
     yield base_url
     proc.terminate()
     proc.wait(timeout=10)

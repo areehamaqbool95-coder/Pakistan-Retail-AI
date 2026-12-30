@@ -1,6 +1,6 @@
 # Exploratory Data Analysis Report
 
-Generated: 2026-12-30 15:23 UTC (regenerated on every pipeline run from the live CSVs in `Hackathon/`; numbers are computed, not hardcoded)
+Generated: 2026-12-30 16:00 UTC (regenerated on every pipeline run from the live CSVs in `Hackathon/`; numbers are computed, not hardcoded)
 
 ## 1. Scope and data quality
 

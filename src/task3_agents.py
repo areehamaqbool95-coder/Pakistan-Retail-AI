@@ -258,7 +258,19 @@ class KnowledgeAgent:
 class RecommendationAgent:
     """Combines Data Analyst + Classification + Knowledge evidence into
     specific, policy-aligned, measurable suggestions. Never claims causation
-    or guaranteed ROI, and never asserts an individual customer's eligibility."""
+    or guaranteed ROI, and never asserts an individual customer's eligibility.
+
+    If the user's own query was too broad/generic for the Knowledge Agent to
+    ground an answer in (e.g. "recommend improvements based on company
+    policies" has no single matching policy fact), this agent issues ONE
+    additional, targeted follow-up query derived from whatever product
+    Classification/Data Analyst already flagged (e.g. "What is the warranty
+    and return policy for Earbuds?") rather than silently dropping the
+    policy half of its own job. That follow-up is a real extra agent call,
+    not a canned string, and the Manager records it in the trace."""
+
+    def __init__(self, knowledge_agent: "KnowledgeAgent"):
+        self.knowledge_agent = knowledge_agent
 
     def run(
         self,
@@ -266,23 +278,27 @@ class RecommendationAgent:
         analyst: AgentResult | None,
         classification: AgentResult | None,
         knowledge: AgentResult | None,
-    ) -> AgentResult:
+    ) -> tuple[AgentResult, AgentResult | None]:
         if not any(
             r is not None and r.status == "ok"
             for r in (analyst, classification, knowledge)
         ):
-            return AgentResult(
-                "Recommendation Agent",
-                "no_data",
-                "A recommendation needs at least one upstream agent (analytics, classification, or policy) to have "
-                "returned usable data for this query, and none did.",
-                {"based_on": []},
+            return (
+                AgentResult(
+                    "Recommendation Agent",
+                    "no_data",
+                    "A recommendation needs at least one upstream agent (analytics, classification, or policy) to have "
+                    "returned usable data for this query, and none did.",
+                    {"based_on": []},
+                ),
+                None,
             )
 
         lines: list[str] = []
         kpis: list[str] = []
         citations: list[str] = []
         based_on: list[str] = []
+        flagged_product: str | None = None
 
         if (
             classification
@@ -290,6 +306,7 @@ class RecommendationAgent:
             and "top_by_rate" in classification.data
         ):
             top = classification.data["top_by_rate"]
+            flagged_product = top["product_name"]
             lines.append(
                 f"Prioritize quality review for {top['product_name']}: it has the highest defect review rate at "
                 f"{top['rate_pct']:.2f}% ({top['defect_reviews']} of {top['total_reviews']} linked reviews)."
@@ -305,6 +322,7 @@ class RecommendationAgent:
             and "product_defect_rate" in classification.data
         ):
             row = classification.data["product_defect_rate"]
+            flagged_product = row["product_name"]
             lines.append(
                 f"{row['product_name']} defect rate is {row['rate_pct']:.2f}% ({row['defect_reviews']}/{row['total_reviews']}); monitor against the fleet-wide distribution before reallocating QA resources."
             )
@@ -312,18 +330,32 @@ class RecommendationAgent:
 
         if analyst and analyst.status == "ok" and "top_product" in analyst.data:
             tp = analyst.data["top_product"]
+            flagged_product = flagged_product or tp["product_name"]
             lines.append(
                 f"Revenue context: {tp['product_name']} accounts for PKR {tp['net_pkr']:,.0f} in the filtered scope, "
                 "so any quality or fulfillment issue on it has outsized revenue exposure relative to lower-revenue SKUs."
             )
             based_on.append("Data Analyst Agent")
 
-        if knowledge and knowledge.status == "ok":
+        knowledge_followup: AgentResult | None = None
+        effective_knowledge = knowledge
+        if (not knowledge or knowledge.status != "ok") and flagged_product:
+            targeted_query = f"What is the warranty and return policy for {flagged_product}?"
+            knowledge_followup = self.knowledge_agent.run(targeted_query)
+            if knowledge_followup.status == "ok":
+                effective_knowledge = knowledge_followup
+
+        if effective_knowledge and effective_knowledge.status == "ok":
             lines.append(
-                f"Align any customer-facing action with existing policy rather than ad hoc promises: {knowledge.data.get('answer', '')[:260]}"
+                f"Align any customer-facing action with existing policy rather than ad hoc promises: {effective_knowledge.data.get('answer', '')[:260]}"
             )
-            citations = knowledge.data.get("citations", [])
+            citations = effective_knowledge.data.get("citations", [])
             based_on.append("Knowledge Agent")
+        elif knowledge_followup is not None:
+            lines.append(
+                "No specific policy clause could be grounded for this recommendation even after a targeted lookup; "
+                "any customer-facing action should still be checked against the current policy documents manually."
+            )
 
         if not lines:
             lines.append(
@@ -335,12 +367,13 @@ class RecommendationAgent:
             "ROI projections, or a determination of any individual customer's warranty/refund eligibility."
         )
 
-        return AgentResult(
+        result = AgentResult(
             "Recommendation Agent",
             "ok",
             " ".join(lines),
             {"kpis": kpis, "citations": citations, "based_on": based_on},
         )
+        return result, knowledge_followup
 
 
 class MultiAgentOrchestrator:
@@ -370,7 +403,7 @@ class MultiAgentOrchestrator:
             self.analytics["reviews"]["defect_reported_order_rates"],
         )
         self.knowledge_agent = KnowledgeAgent(self.rag)
-        self.recommendation_agent = RecommendationAgent()
+        self.recommendation_agent = RecommendationAgent(self.knowledge_agent)
 
     def handle(self, query: str) -> ManagerResponse:
         query = (query or "").strip()
@@ -453,12 +486,24 @@ class MultiAgentOrchestrator:
             )
 
         if "Recommendation Agent" in intent.agents:
-            r = self.recommendation_agent.run(
+            r, followup = self.recommendation_agent.run(
                 query,
                 results.get("analyst"),
                 results.get("classification"),
                 results.get("knowledge"),
             )
+            if followup is not None:
+                # A real, additional Knowledge Agent call the Recommendation
+                # Agent made on its own initiative - recorded in the trace
+                # and counted in routed_to like any other agent invocation.
+                routed.append(followup.agent)
+                trace.append({
+                    "agent": followup.agent,
+                    "status": followup.status,
+                    "summary": f"[targeted follow-up for Recommendation Agent] {followup.summary}",
+                })
+                if "knowledge" not in results or results["knowledge"].status != "ok":
+                    results["knowledge"] = followup
             results["recommendation"] = r
             routed.append(r.agent)
             trace.append({"agent": r.agent, "status": r.status, "summary": r.summary})
