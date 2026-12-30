@@ -25,7 +25,9 @@
 
 ## Missing from the supplied dataset
 
-Per `START_HERE.txt` and `AUDIT_BASELINE.json`, the starter kit's `examples.csv` and original `README.txt` were **not** included in this dataset. No substitute has been fabricated anywhere in this submission. Where the master prompt or rubric references "official example questions," those six questions are quoted directly from the grading brief (`CLAUDE_CODE_MASTER_PROMPT.md` section 4) and are demonstrated end-to-end in `outputs/example_runs.json`.
+This hackathon's starter kit referenced two files, `examples.csv` and an original `README.txt`, that were **not actually included** in the dataset handed to this project - confirmed directly against the supplied `Hackathon/` folder (its only contents are `orders.csv`, `products.csv`, `reviews.csv`, and `Knowledge_Base/*.txt`, enumerated in full above). No substitute for either missing file has been fabricated anywhere in this submission; this note documents their absence rather than pointing to an external audit file the reader may not have.
+
+The "official example questions" the grading rubric requires (`src/task3_agents.py`, `scripts/run_all.py::OFFICIAL_QUERIES`) are the six questions listed in `docs/RUBRIC_MATRIX.md` and demonstrated end-to-end with real outputs in `outputs/example_runs.json`, both included in this package.
 
 ## Revenue computation
 

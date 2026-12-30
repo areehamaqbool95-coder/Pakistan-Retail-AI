@@ -50,8 +50,8 @@ This maps each graded requirement to the exact file/test/output that demonstrate
 | Requirement | Evidence |
 |---|---|
 | FastAPI endpoints: health/analytics/complaints/classify/rag/ask | `api/index.py`; all return typed JSON, validated with Pydantic, bounded inputs, no raw tracebacks (`tests/test_api.py`, 17 tests) |
-| No mock data in frontend; live API or versioned artefacts only | `index.html` fetches every number from `/api/*`; old hardcoded scaffold values (`PKR 18.42M`, `Earbuds Pro`, fake Chart.js series) removed and asserted absent (`tests/test_frontend_smoke.py`) |
+| No mock data in frontend; live API or versioned artefacts only | `public/index.html` fetches every number from `/api/*`; old hardcoded scaffold values (`PKR 18.42M`, `Earbuds Pro`, fake Chart.js series) removed and asserted absent (`tests/test_frontend_smoke.py`) |
 | Reproducible one-command pipeline, deterministic output | `scripts/run_all.py`; byte-identical `analytics_summary.json`/`classified_reviews.csv` across two runs (verified locally and in CI) |
-| Automated tests across all required categories | 130 tests, `pytest.ini`; see `docs/VERIFICATION.md` for the full run log |
+| Automated tests across all required categories | 155 tests, `pytest.ini`; see `docs/VERIFICATION.md` for the full run log |
 | CI: lint, tests, deterministic pipeline check, artifact upload | `.github/workflows/ci.yml` |
 | Security: no secrets committed, personal account info excluded | `docs/VERIFICATION.md` security-review section |

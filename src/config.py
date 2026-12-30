@@ -15,15 +15,13 @@ TABLES_DIR = OUTPUT_DIR / "tables"
 VECTOR_DB_DIR = OUTPUT_DIR / "chroma_db"
 VECTOR_INDEX_EXPORT = OUTPUT_DIR / "vector_index_export.json"
 
-# Optional LLM augmentation. The default demo path is fully deterministic
-# and offline; these are only consulted if explicitly set AND
-# ENABLE_LLM=true, with a strict timeout and automatic fallback to the
-# deterministic path on any error (see src/task1_classifier.py docstring
-# and src/task2_rag.py).
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
-ENABLE_LLM = os.getenv("ENABLE_LLM", "false").lower() == "true"
-CHAT_MODEL = os.getenv("CHAT_MODEL", "gpt-4o-mini")
-LLM_TIMEOUT_SECONDS = float(os.getenv("LLM_TIMEOUT_SECONDS", "8"))
+# No LLM/API-key path exists anywhere in this codebase - the classifier,
+# RAG composer, and agents are fully deterministic and offline by design
+# (and by explicit preference - see README.md). There is deliberately no
+# ENABLE_LLM/OPENAI_API_KEY config here: an earlier draft defined such
+# variables without ever wiring them into any code path, which was a real,
+# inaccurate claim of optional LLM support. Do not reintroduce config for a
+# capability that isn't implemented and verified.
 
 # Embedding model used for Task 2 (local, deterministic, no API key).
 # chromadb's bundled ONNXMiniLM_L6_V2 function wraps the pinned

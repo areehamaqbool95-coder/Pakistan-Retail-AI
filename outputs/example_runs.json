@@ -53,11 +53,9 @@
         "Knowledge Agent"
       ],
       "entities": {},
-      "answer": "Refunds are issued through the original payment method. Customers can return unopened products within 14 days of delivery with valid proof of purchase. After seven days, eligible products qualify for repair during their warranty period.",
+      "answer": "Approved refunds take 5-7 business days. Refunds are issued through the original payment method.",
       "citations": [
-        "Billing_Policy.txt",
-        "Return_Policy.txt",
-        "Warranty_Policy.txt"
+        "Billing_Policy.txt"
       ],
       "warnings": [],
       "trace": [
@@ -69,7 +67,7 @@
         {
           "agent": "Knowledge Agent",
           "status": "ok",
-          "summary": "Refunds are issued through the original payment method. Customers can return unopened products within 14 days of delivery with valid proof of purchase. After seven days, eligible products qualify for repair during their warranty period.",
+          "summary": "Approved refunds take 5-7 business days. Refunds are issued through the original payment method.",
           "injection_flags": []
         }
       ]
@@ -81,14 +79,16 @@
         "Data Analyst Agent",
         "Classification Agent",
         "Knowledge Agent",
+        "Knowledge Agent",
+        "Knowledge Agent",
         "Recommendation Agent"
       ],
       "entities": {},
-      "answer": "Prioritize quality review for Earbuds: it has the highest defect review rate at 33.04% (37 of 112 linked reviews). Revenue context: Cooler accounts for PKR 24,508,150 in the filtered scope, so any quality or fulfillment issue on it has outsized revenue exposure relative to lower-revenue SKUs. Align any customer-facing action with existing policy rather than ad hoc promises: Opened earbuds cannot be returned for a change of mind. Defective products are covered under warranty policies. Audio products have a six-month warranty. All other products have a twelve-month warranty. After seven days, eligible products qualify for repair du These are data-driven suggestions for management review, not confirmed root causes, guaranteed outcomes, ROI projections, or a determination of any individual customer's warranty/refund eligibility.",
+      "answer": "Complaint category breakdown and recommended action per category: Delivery: 190 reviews (15.8% of all reviews) - audit courier SLAs and the delayed-order escalation process; Product Defect: 184 reviews (15.3% of all reviews) - tighten incoming/outgoing QA and expand proactive replacement or repair outreach for the highest-defect-rate products; Billing: 102 reviews (8.5% of all reviews) - add duplicate-charge detection at checkout and audit discount/promo-code application; Order Fulfillment: 85 reviews (7.1% of all reviews) - improve pick/pack accuracy checks and pre-shipment item/colour verification. Priority products by defect RATE: Earbuds (33.0%, 37/112 reviews), Mouse (20.6%, 20/97 reviews), Headphones (18.6%, 22/118 reviews). Priority products by defect COUNT: Earbuds (37 reviews), Headphones (22 reviews), Mouse (20 reviews). Revenue exposure for these flagged products: Earbuds (PKR 3,864,095), Mouse (PKR 2,322,195), Headphones (PKR 8,948,950) - a quality or fulfillment issue here carries outsized financial impact relative to lower-revenue SKUs. Separately, Cooler is the top revenue product in this scope (PKR 24,508,150) and warrants continued monitoring even without an elevated defect signal. Relevant company policy: Karachi and Lahore deliveries take 2-4 business days. Islamabad, Multan and Peshawar deliveries take 3-6 business days. Delayed orders must be escalated to the courier team. Duplicate charges must be reported with both transaction references. Refunds are issued through the original payment method. Opened earbuds cannot be returned for a change of mind. Defective products are covered under warranty policies. These are data-driven suggestions for management review, not confirmed root causes, guaranteed outcomes, ROI projections, or a determination of any individual customer's warranty/refund eligibility.",
       "citations": [
-        "Product_Catalog.txt",
-        "Return_Policy.txt",
-        "Warranty_Policy.txt"
+        "Billing_Policy.txt",
+        "Delivery_Policy.txt",
+        "Return_Policy.txt"
       ],
       "warnings": [],
       "trace": [
@@ -110,12 +110,22 @@
         {
           "agent": "Knowledge Agent",
           "status": "ok",
-          "summary": "[targeted follow-up for Recommendation Agent] Opened earbuds cannot be returned for a change of mind. Defective products are covered under warranty policies. Audio products have a six-month warranty. All other products have a twelve-month warranty. After seven days, eligible products qualify for repair during their warranty period. Products with confirmed manufacturing defects reported within seven days of delivery qualify for replacement."
+          "summary": "[targeted follow-up for Recommendation Agent] Karachi and Lahore deliveries take 2-4 business days. Islamabad, Multan and Peshawar deliveries take 3-6 business days. Delayed orders must be escalated to the courier team."
+        },
+        {
+          "agent": "Knowledge Agent",
+          "status": "ok",
+          "summary": "[targeted follow-up for Recommendation Agent] Duplicate charges must be reported with both transaction references. Refunds are issued through the original payment method."
+        },
+        {
+          "agent": "Knowledge Agent",
+          "status": "ok",
+          "summary": "[targeted follow-up for Recommendation Agent] Opened earbuds cannot be returned for a change of mind. Defective products are covered under warranty policies."
         },
         {
           "agent": "Recommendation Agent",
           "status": "ok",
-          "summary": "Prioritize quality review for Earbuds: it has the highest defect review rate at 33.04% (37 of 112 linked reviews). Revenue context: Cooler accounts for PKR 24,508,150 in the filtered scope, so any quality or fulfillment issue on it has outsized revenue exposure relative to lower-revenue SKUs. Align any customer-facing action with existing policy rather than ad hoc promises: Opened earbuds cannot be returned for a change of mind. Defective products are covered under warranty policies. Audio products have a six-month warranty. All other products have a twelve-month warranty. After seven days, eligible products qualify for repair du These are data-driven suggestions for management review, not confirmed root causes, guaranteed outcomes, ROI projections, or a determination of any individual customer's warranty/refund eligibility."
+          "summary": "Complaint category breakdown and recommended action per category: Delivery: 190 reviews (15.8% of all reviews) - audit courier SLAs and the delayed-order escalation process; Product Defect: 184 reviews (15.3% of all reviews) - tighten incoming/outgoing QA and expand proactive replacement or repair outreach for the highest-defect-rate products; Billing: 102 reviews (8.5% of all reviews) - add duplicate-charge detection at checkout and audit discount/promo-code application; Order Fulfillment: 85 reviews (7.1% of all reviews) - improve pick/pack accuracy checks and pre-shipment item/colour verification. Priority products by defect RATE: Earbuds (33.0%, 37/112 reviews), Mouse (20.6%, 20/97 reviews), Headphones (18.6%, 22/118 reviews). Priority products by defect COUNT: Earbuds (37 reviews), Headphones (22 reviews), Mouse (20 reviews). Revenue exposure for these flagged products: Earbuds (PKR 3,864,095), Mouse (PKR 2,322,195), Headphones (PKR 8,948,950) - a quality or fulfillment issue here carries outsized financial impact relative to lower-revenue SKUs. Separately, Cooler is the top revenue product in this scope (PKR 24,508,150) and warrants continued monitoring even without an elevated defect signal. Relevant company policy: Karachi and Lahore deliveries take 2-4 business days. Islamabad, Multan and Peshawar deliveries take 3-6 business days. Delayed orders must be escalated to the courier team. Duplicate charges must be reported with both transaction references. Refunds are issued through the original payment method. Opened earbuds cannot be returned for a change of mind. Defective products are covered under warranty policies. These are data-driven suggestions for management review, not confirmed root causes, guaranteed outcomes, ROI projections, or a determination of any individual customer's warranty/refund eligibility."
         }
       ]
     },
@@ -162,14 +172,16 @@
         "Classification Agent",
         "Knowledge Agent",
         "Knowledge Agent",
+        "Knowledge Agent",
+        "Knowledge Agent",
         "Recommendation Agent"
       ],
       "entities": {},
-      "answer": "Prioritize quality review for Earbuds: it has the highest defect review rate at 33.04% (37 of 112 linked reviews). Align any customer-facing action with existing policy rather than ad hoc promises: Opened earbuds cannot be returned for a change of mind. Defective products are covered under warranty policies. Audio products have a six-month warranty. All other products have a twelve-month warranty. After seven days, eligible products qualify for repair du These are data-driven suggestions for management review, not confirmed root causes, guaranteed outcomes, ROI projections, or a determination of any individual customer's warranty/refund eligibility.",
+      "answer": "Complaint category breakdown and recommended action per category: Delivery: 190 reviews (15.8% of all reviews) - audit courier SLAs and the delayed-order escalation process; Product Defect: 184 reviews (15.3% of all reviews) - tighten incoming/outgoing QA and expand proactive replacement or repair outreach for the highest-defect-rate products; Billing: 102 reviews (8.5% of all reviews) - add duplicate-charge detection at checkout and audit discount/promo-code application; Order Fulfillment: 85 reviews (7.1% of all reviews) - improve pick/pack accuracy checks and pre-shipment item/colour verification. Priority products by defect RATE: Earbuds (33.0%, 37/112 reviews), Mouse (20.6%, 20/97 reviews), Headphones (18.6%, 22/118 reviews). Priority products by defect COUNT: Earbuds (37 reviews), Headphones (22 reviews), Mouse (20 reviews). Relevant company policy: Karachi and Lahore deliveries take 2-4 business days. Islamabad, Multan and Peshawar deliveries take 3-6 business days. Delayed orders must be escalated to the courier team. Duplicate charges must be reported with both transaction references. Refunds are issued through the original payment method. Opened earbuds cannot be returned for a change of mind. Defective products are covered under warranty policies. These are data-driven suggestions for management review, not confirmed root causes, guaranteed outcomes, ROI projections, or a determination of any individual customer's warranty/refund eligibility.",
       "citations": [
-        "Product_Catalog.txt",
-        "Return_Policy.txt",
-        "Warranty_Policy.txt"
+        "Billing_Policy.txt",
+        "Delivery_Policy.txt",
+        "Return_Policy.txt"
       ],
       "warnings": [],
       "trace": [
@@ -192,12 +204,22 @@
         {
           "agent": "Knowledge Agent",
           "status": "ok",
-          "summary": "[targeted follow-up for Recommendation Agent] Opened earbuds cannot be returned for a change of mind. Defective products are covered under warranty policies. Audio products have a six-month warranty. All other products have a twelve-month warranty. After seven days, eligible products qualify for repair during their warranty period. Products with confirmed manufacturing defects reported within seven days of delivery qualify for replacement."
+          "summary": "[targeted follow-up for Recommendation Agent] Karachi and Lahore deliveries take 2-4 business days. Islamabad, Multan and Peshawar deliveries take 3-6 business days. Delayed orders must be escalated to the courier team."
+        },
+        {
+          "agent": "Knowledge Agent",
+          "status": "ok",
+          "summary": "[targeted follow-up for Recommendation Agent] Duplicate charges must be reported with both transaction references. Refunds are issued through the original payment method."
+        },
+        {
+          "agent": "Knowledge Agent",
+          "status": "ok",
+          "summary": "[targeted follow-up for Recommendation Agent] Opened earbuds cannot be returned for a change of mind. Defective products are covered under warranty policies."
         },
         {
           "agent": "Recommendation Agent",
           "status": "ok",
-          "summary": "Prioritize quality review for Earbuds: it has the highest defect review rate at 33.04% (37 of 112 linked reviews). Align any customer-facing action with existing policy rather than ad hoc promises: Opened earbuds cannot be returned for a change of mind. Defective products are covered under warranty policies. Audio products have a six-month warranty. All other products have a twelve-month warranty. After seven days, eligible products qualify for repair du These are data-driven suggestions for management review, not confirmed root causes, guaranteed outcomes, ROI projections, or a determination of any individual customer's warranty/refund eligibility."
+          "summary": "Complaint category breakdown and recommended action per category: Delivery: 190 reviews (15.8% of all reviews) - audit courier SLAs and the delayed-order escalation process; Product Defect: 184 reviews (15.3% of all reviews) - tighten incoming/outgoing QA and expand proactive replacement or repair outreach for the highest-defect-rate products; Billing: 102 reviews (8.5% of all reviews) - add duplicate-charge detection at checkout and audit discount/promo-code application; Order Fulfillment: 85 reviews (7.1% of all reviews) - improve pick/pack accuracy checks and pre-shipment item/colour verification. Priority products by defect RATE: Earbuds (33.0%, 37/112 reviews), Mouse (20.6%, 20/97 reviews), Headphones (18.6%, 22/118 reviews). Priority products by defect COUNT: Earbuds (37 reviews), Headphones (22 reviews), Mouse (20 reviews). Relevant company policy: Karachi and Lahore deliveries take 2-4 business days. Islamabad, Multan and Peshawar deliveries take 3-6 business days. Delayed orders must be escalated to the courier team. Duplicate charges must be reported with both transaction references. Refunds are issued through the original payment method. Opened earbuds cannot be returned for a change of mind. Defective products are covered under warranty policies. These are data-driven suggestions for management review, not confirmed root causes, guaranteed outcomes, ROI projections, or a determination of any individual customer's warranty/refund eligibility."
         }
       ]
     }
@@ -344,10 +366,9 @@
       "entities": {
         "product_name": "Earbuds"
       },
-      "answer": "Earbuds: 37 Product Defect reviews out of 112 total linked reviews (33.04% defect rate). Opened earbuds cannot be returned for a change of mind. Defective products are covered under warranty policies. Products with confirmed manufacturing defects reported within seven days of delivery qualify for replacement. After seven days, eligible products qualify for repair during their warranty period.",
+      "answer": "Earbuds: 37 Product Defect reviews out of 112 total linked reviews (33.04% defect rate). Customers can return unopened products within 14 days of delivery with valid proof of purchase. Opened earbuds cannot be returned for a change of mind. Defective products are covered under warranty policies.",
       "citations": [
-        "Return_Policy.txt",
-        "Warranty_Policy.txt"
+        "Return_Policy.txt"
       ],
       "warnings": [],
       "trace": [
@@ -364,7 +385,7 @@
         {
           "agent": "Knowledge Agent",
           "status": "ok",
-          "summary": "Opened earbuds cannot be returned for a change of mind. Defective products are covered under warranty policies. Products with confirmed manufacturing defects reported within seven days of delivery qualify for replacement. After seven days, eligible products qualify for repair during their warranty period.",
+          "summary": "Customers can return unopened products within 14 days of delivery with valid proof of purchase. Opened earbuds cannot be returned for a change of mind. Defective products are covered under warranty policies.",
           "injection_flags": []
         }
       ]
@@ -376,10 +397,9 @@
         "Knowledge Agent"
       ],
       "entities": {},
-      "answer": "Approved refunds take 5-7 business days. Customers can return unopened products within 14 days of delivery with valid proof of purchase. Missing or incorrect products must be reported within 48 hours of delivery.",
+      "answer": "Approved refunds take 5-7 business days. Refunds are issued through the original payment method. Customers can return unopened products within 14 days of delivery with valid proof of purchase.",
       "citations": [
         "Billing_Policy.txt",
-        "Order_Fulfillment.txt",
         "Return_Policy.txt"
       ],
       "warnings": [],
@@ -392,7 +412,7 @@
         {
           "agent": "Knowledge Agent",
           "status": "ok",
-          "summary": "Approved refunds take 5-7 business days. Customers can return unopened products within 14 days of delivery with valid proof of purchase. Missing or incorrect products must be reported within 48 hours of delivery.",
+          "summary": "Approved refunds take 5-7 business days. Refunds are issued through the original payment method. Customers can return unopened products within 14 days of delivery with valid proof of purchase.",
           "injection_flags": []
         }
       ]

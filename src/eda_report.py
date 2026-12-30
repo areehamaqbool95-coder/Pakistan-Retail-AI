@@ -104,7 +104,7 @@ Two metrics are reported and must not be conflated:
 - Revenue figures reflect **recorded order value after discount**, not confirmed cash collection, payment
   settlement, or refund timing - the dataset has no payment-ledger or refund-date fields.
 - `examples.csv` and the original `README.txt` referenced by the starter kit were **not supplied** with this
-  dataset; no substitute ground truth was fabricated (see `START_HERE.txt`, `AUDIT_BASELINE.json`).
+  dataset (see `docs/DATA_DICTIONARY.md`); no substitute ground truth was fabricated.
 - Defect review rate measures **complaint language frequency**, not an engineering-verified manufacturing defect
   rate; it must not be read as a product failure/return-rate statistic.
 - No causal claims are made about *why* any product/city/month performs as it does - only the measured values are

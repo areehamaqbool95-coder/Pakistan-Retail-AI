@@ -2,6 +2,8 @@
 
 All commands below were actually executed against this codebase during development (Windows 11, Python 3.10.0, this repository's commit history). This is a log of real runs, not a template.
 
+**A note on `AUDIT_BASELINE.json`, `START_HERE.txt`, and `CLAUDE_CODE_MASTER_PROMPT.md`**: these are the hackathon's own grading-brief/starter-kit files and are deliberately **not included** in this submission (the master prompt's own packaging instructions explicitly exclude the instruction/audit bundle from the deliverable). They are named below only to describe how the independent reconciliation was performed. Every figure they establish that this project actually depends on is reproduced directly - either inline below or in `outputs/analytics_summary.json` and `outputs/validation_report.json`, both of which **are** included in this package - so nothing in this documentation set requires access to a file outside the submission.
+
 ## Environment note
 
 `python -m venv` / `virtualenv` could not spawn their own interpreter process on this machine (`Unable to create process using '<python.exe> --version'`) - consistent with an endpoint-security policy blocking process-chaining from a freshly-written executable, not a bug in this project. Dependencies were installed directly into a dedicated Python 3.10.0 interpreter instead (`pip install -r requirements-dev.txt`), which behaves identically to a venv since that interpreter is not used for anything else. A normal `venv` is expected to work on an unrestricted machine.
@@ -28,7 +30,7 @@ Top product (completed units): Keyboard = 1172
 City net (completed): Karachi 20130195.0, Multan 20064055.0, Peshawar 19368995.0,
                        Lahore 18889125.0, Islamabad 18055990.0
 ```
-Every figure above matches `AUDIT_BASELINE.json` exactly and matches `outputs/analytics_summary.json` exactly - the application was not hardcoded to these numbers; they fall out of `src/data_validation.py` + `src/revenue.py` run against the live CSVs (`tests/test_revenue.py`, `tests/test_data_validation.py`).
+Every figure above matches the hackathon's independent audit baseline exactly, and matches `outputs/analytics_summary.json` (included in this package) exactly - the application was not hardcoded to these numbers; they fall out of `src/data_validation.py` + `src/revenue.py` run against the live CSVs (`tests/test_revenue.py`, `tests/test_data_validation.py`).
 
 ## 2. Classifier reconciliation
 
@@ -41,7 +43,7 @@ classify_reviews_df(reviews)["category"].value_counts()
 # Billing              102
 # Order Fulfillment     85
 ```
-Matches `AUDIT_BASELINE.json::analyst_review_counts` exactly, produced by general phrase/regex rules (not a lookup table keyed on the 25 observed strings - see `src/task1_classifier.py` docstring and `docs/DATA_DICTIONARY.md`).
+Matches the hackathon's independent audit review-category counts exactly (639/190/184/102/85 - also reproduced in `outputs/analytics_summary.json`), produced by general phrase/regex rules, not a lookup table keyed on the 25 observed strings (see `src/task1_classifier.py` docstring and `docs/DATA_DICTIONARY.md`).
 
 Defect rates for all 12 products matched the independent audit exactly, e.g. Earbuds 37/112 = 33.0357%, Mouse 20/97 = 20.6186%, Headphones 22/118 = 18.6441%.
 
@@ -91,9 +93,24 @@ All checks passed!
 - `grep`-scanned all tracked source/doc/config files for API-key patterns (`sk-...`), the developer's email/GitHub username, and the machine's Windows username: only compiled `__pycache__/*.pyc` files (already `.gitignore`d, never committed) embedded the local filesystem path; no tracked source file contains any of it.
 - `.env.example` contains no real secrets (all values blank/placeholder).
 - `.gitignore` excludes `.env`, `.venv`, `__pycache__`, `outputs/chroma_db` (rebuildable local vector index), IDE/AI-agent caches.
-- No `innerHTML` assignment of untrusted content in `index.html` (all dynamic text goes through the `esc()` HTML-escaping helper before insertion); no API keys in browser JS.
+- No `innerHTML` assignment of untrusted content in `public/index.html` (all dynamic text goes through the `esc()` HTML-escaping helper before insertion); no API keys in browser JS.
 - The RAG/agent layers never execute instructions found in user input or retrieved documents - verified by the prompt-injection test cases in `tests/test_rag.py::test_prompt_injection_is_not_executed` and `tests/test_agents.py::test_prompt_injection_query_does_not_break_routing`.
 
 ## 9. Browser smoke test (Playwright, headless Chromium)
 
-Launched the real FastAPI app with uvicorn and drove `index.html` end-to-end: Overview KPIs showed the live PKR 96,508,360 completed net revenue (not the old scaffold's hardcoded "PKR 18.42M"/"Earbuds Pro"), the Sales tab's city filter correctly re-queried `/api/analytics`, the Classifier/Policy Q&A/Multi-Agent tabs all round-tripped through the real API, zero browser console/page errors were recorded, and a 375px mobile viewport rendered with no horizontal overflow. Screenshots captured during this session: see `Evidence/04_Live_Dashboard.png` in the final submission package.
+Launched the real FastAPI app with uvicorn and drove `public/index.html` end-to-end: Overview KPIs showed the live PKR 96,508,360 completed net revenue (not the old scaffold's hardcoded "PKR 18.42M"/"Earbuds Pro"), the Sales tab's city filter correctly re-queried `/api/analytics`, the Classifier/Policy Q&A/Multi-Agent tabs all round-tripped through the real API, zero browser console/page errors were recorded, and a 375px mobile viewport rendered with no horizontal overflow. The same checks were repeated directly against the live Vercel production URL after deployment (not just localhost) - see `Submission_Links.md` for the verified endpoint list and `Evidence/04_Live_Dashboard.png`.
+
+## 10. Independent-audit corrective pass
+
+An independent technical audit of the initially packaged ZIP (integrity, SHA-256, dataset preservation, and metrics all passed) found several genuine, specific issues, since fixed and regression-tested:
+
+1. **Refund-policy answer incomplete + unrelated text included.** The RAG extractive composer took only one chunk per source document, so the "Approved refunds take 5-7 business days" clause (a second Billing_Policy.txt chunk) was silently dropped from the refund-policy answer, while a weakly-related Warranty_Policy.txt chunk (0.365 similarity, below the 0.50 sufficiency bar) rode along as a second source. Reproduced, root-caused, and fixed in `src/rag_answer_composer.py::_compose_extractive` - all chunks from the lead document are now included if they clear the partial-relevance bar, while a different document is only pulled in if it independently clears the full sufficiency bar. Verified: the refund-policy answer now states both clauses with a single, precise `Billing_Policy.txt` citation and no warranty text. See `tests/test_rag.py::test_refund_policy_includes_both_billing_clauses_no_unrelated_warranty`.
+2. **Arbitrary 260-character truncation.** `RecommendationAgent` truncated retrieved policy text to 260 characters, which could (and did) cut off mid-sentence. Removed entirely; full text is now always used. See `tests/test_agents.py::test_recommendation_never_truncates_policy_text_mid_sentence`.
+3. **Official query #6 was not comprehensive.** `RecommendationAgent` previously surfaced only the single top defect-rate product and a generic policy line. Rewritten to report the full complaint-category breakdown (Delivery/Product Defect/Billing/Order Fulfillment, with real counts, percentages of total reviews, and a concrete action per category), and to combine multiple real `Knowledge Agent` lookups (one per significant category plus the top defect-rate product) rather than a single generic call. See `tests/test_agents.py::test_investigation_query_covers_all_complaint_categories`, `test_query_6_combines_analysis_and_policy_with_real_citations`.
+4. **Investigation recommendations named only one product.** Rewritten to report the top three products by defect RATE and the top three by defect COUNT separately (never conflated), cross-referenced against each flagged product's revenue exposure from the Data Analyst Agent. See `tests/test_agents.py::test_investigation_query_identifies_multiple_priority_products`, `test_investigation_query_cross_references_revenue_exposure`.
+5. **25 new regression tests added** (130 -> 155) covering all of the above, plus 8 additional unseen policy-question paraphrases and 5 additional unsupported-but-plausible in-domain questions beyond the original test set (discovered during this pass: "returns on sale items after 30 days" and "lost proof of purchase" were being answered with a confident-sounding general clause instead of a flagged partial-support response - two new `UNSUPPORTED_PROBES` entries added to `src/rag_answer_composer.py` to handle this "plausible but unsupported detail within a known topic" pattern explicitly).
+6. **Inaccurate optional-LLM claim removed.** `src/config.py` previously defined `ENABLE_LLM`/`CHAT_MODEL`/`LLM_TIMEOUT_SECONDS`/`OPENAI_API_KEY`, none of which were ever consumed by any code path - a real, inaccurate claim of optional LLM support. Removed entirely, along with `requirements-llm-optional.txt` and the corresponding `.env.example`/README lines. The system has no LLM/API-key integration anywhere, by design and by preference.
+7. **Documentation self-containment and stale paths.** Fixed `index.html` -> `public/index.html` path references throughout docs (the frontend moved during the Vercel deployment fix); fixed README's GitHub/Vercel sections, which still described a "not yet published" state after publishing had actually happened; added an explicit note (this file and `docs/DATA_DICTIONARY.md`) clarifying that `AUDIT_BASELINE.json`/`START_HERE.txt`/`CLAUDE_CODE_MASTER_PROMPT.md` are the hackathon's own grading-brief files, deliberately excluded from this submission per its own packaging instructions, with every fact from them this project depends on reproduced inline or in the included `outputs/` artefacts.
+8. **Evidence correction.** The original `03_Vercel_Deployment.png` and `04_Live_Dashboard.png` were identical screenshots of the same page. Replaced `03_Vercel_Deployment.png` with genuine, distinct deployment-status evidence (real `vercel inspect` output showing deployment ID, Ready status, build duration, and aliases) captured after the final redeploy.
+
+Full regression after all fixes: **155/155 tests passed**, `ruff check` clean, pipeline re-run twice with byte-identical output, clean-room ZIP extraction re-verified.

@@ -1,7 +1,7 @@
 {
   "embed_model": "all-MiniLM-L6-v2-onnx (chromadb DefaultEmbeddingFunction)",
   "embedding_dim": 384,
-  "exported_at": "2026-12-30T16:54:28.637552+00:00",
+  "exported_at": "2026-12-30T17:03:07.612169+00:00",
   "chunk_count": 15,
   "chunks": [
     {

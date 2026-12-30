@@ -1,3 +1,0 @@
-# Optional: only needed if OPENAI_API_KEY is set and LLM-assisted modes are enabled.
-# The default demo path is fully offline/deterministic and does NOT require this file.
-openai==1.59.5
