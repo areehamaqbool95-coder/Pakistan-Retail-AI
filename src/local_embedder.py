@@ -19,9 +19,12 @@ from __future__ import annotations
 import hashlib
 import os
 import tarfile
+import tempfile
 from pathlib import Path
 
 import numpy as np
+
+from src.config import IS_SERVERLESS
 
 MODEL_NAME = "all-MiniLM-L6-v2"
 MODEL_DOWNLOAD_URL = (
@@ -30,12 +33,19 @@ MODEL_DOWNLOAD_URL = (
 MODEL_SHA256 = "913d7300ceae3b2dbc2c50d1de4baacab4be7b9380491c27fab7418616a16ec3"
 MAX_SEQ_LENGTH = 256
 
-DEFAULT_CACHE_DIR = (
-    Path(
-        os.getenv("MODEL_CACHE_DIR", Path.home() / ".cache" / "chroma" / "onnx_models")
-    )
-    / MODEL_NAME
-)
+
+def _default_cache_root() -> Path:
+    """Only /tmp is guaranteed writable in a serverless sandbox (Vercel,
+    AWS Lambda); Path.home() can point somewhere read-only there, which
+    silently breaks model download/caching with no local reproduction of
+    the failure. Explicit MODEL_CACHE_DIR always wins; local dev keeps
+    reusing the same persistent cache chromadb itself uses."""
+    if IS_SERVERLESS:
+        return Path(tempfile.gettempdir()) / "chroma" / "onnx_models"
+    return Path.home() / ".cache" / "chroma" / "onnx_models"
+
+
+DEFAULT_CACHE_DIR = Path(os.getenv("MODEL_CACHE_DIR", str(_default_cache_root()))) / MODEL_NAME
 
 
 def _sha256_of_file(path: Path) -> str:
@@ -54,7 +64,7 @@ class ModelUnavailableError(RuntimeError):
 
 class LocalEmbedder:
     def __init__(
-        self, cache_dir: Path = DEFAULT_CACHE_DIR, timeout_seconds: float = 30.0
+        self, cache_dir: Path = DEFAULT_CACHE_DIR, timeout_seconds: float = 45.0
     ):
         self.cache_dir = cache_dir
         self.extracted_dir = cache_dir / "onnx"
