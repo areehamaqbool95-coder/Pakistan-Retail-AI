@@ -12,4 +12,5 @@ outputs/chroma_db
 outputs/tables
 outputs/quarantined_orders.csv
 requirements-dev.txt
+requirements-local.txt
 requirements-llm-optional.txt

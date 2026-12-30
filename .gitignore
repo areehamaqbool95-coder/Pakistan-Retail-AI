@@ -17,3 +17,5 @@ tests/fixtures/outputs/
 .vercel_env_backup
 .idea/
 *.log
+
+.vercel

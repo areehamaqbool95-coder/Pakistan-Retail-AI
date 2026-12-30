@@ -1,11 +1,15 @@
-# Runtime dependencies - pinned for reproducibility (Python 3.10/3.12)
+# Production/runtime dependencies for api/index.py - this file is also what
+# Vercel scans to auto-detect the FastAPI framework preset and bundles for
+# the deployed function, so it is kept deliberately lean (no chromadb/
+# matplotlib - see requirements-local.txt for those local-only pipeline
+# dependencies). RAG_BACKEND=numpy in production uses only onnxruntime +
+# tokenizers (src/local_embedder.py), never chromadb.
 fastapi==0.115.6
 uvicorn[standard]==0.34.0
 pandas==2.2.3
 numpy==1.26.4
-matplotlib==3.9.4
 pydantic==2.10.4
 python-dotenv==1.0.1
-chromadb==0.5.23
 onnxruntime==1.19.2
 tokenizers==0.20.3
+httpx==0.28.1

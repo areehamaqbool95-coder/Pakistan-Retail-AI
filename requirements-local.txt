@@ -1,0 +1,8 @@
+# Local-only additions for the full dev/CI pipeline: chart generation and
+# the ChromaDB-backed RAG path (RAG_BACKEND=chroma, the local default).
+# Never installed/used in the deployed Vercel function - see requirements.txt
+# and docs/ARCHITECTURE.md for why the serverless path avoids chromadb's
+# heavy transitive dependencies entirely.
+-r requirements.txt
+matplotlib==3.9.4
+chromadb==0.5.23

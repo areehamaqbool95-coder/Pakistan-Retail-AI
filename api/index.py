@@ -3,6 +3,15 @@ Python runtime. Single shared service layer: every route reads from the
 same lazily-built, process-cached MultiAgentOrchestrator (src/task3_agents)
 so the pipeline/RAG index is never rebuilt or written to disk on a request
 path (see src/task1_analytics.run_pipeline(write_outputs=...)).
+
+Deployment note: since requirements.txt lists `fastapi`, Vercel auto-detects
+this project as a FastAPI "framework preset" - in that mode the app handles
+every request and file-based /api rewrites are NOT used (an earlier vercel.json
+rewrite rule conflicted with this and caused every request to receive the
+literal path "/api/index.py" instead of its real path - see
+docs/VERIFICATION.md). `public/index.html` is served automatically by
+Vercel's platform/CDN layer with no app code involved; `/outputs/*` is
+explicitly mounted below so it works identically locally and on Vercel.
 """
 
 from __future__ import annotations
@@ -25,6 +34,8 @@ from src.config import BASE_DIR, IS_SERVERLESS, OUTPUT_DIR, RAG_BACKEND, RAG_TOP
 from src.revenue import apply_filters, group_net_by, revenue_summary
 from src.schemas import ALLOWED_CITIES, ALLOWED_STATUSES
 
+PUBLIC_DIR = BASE_DIR / "public"
+
 app = FastAPI(title="Pakistan Retail AI", version="1.0.0")
 app.add_middleware(
     CORSMiddleware,
@@ -33,10 +44,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Local-dev convenience only (serves prebuilt chart PNGs / classified CSV at
-# /outputs/*). On Vercel these are plain static files served automatically
-# outside the /api/* rewrite, so this mount is never hit there.
-if not IS_SERVERLESS and OUTPUT_DIR.exists():
+# Serves prebuilt chart PNGs / classified CSV at /outputs/* identically
+# locally and on Vercel (Vercel promotes StaticFiles mounts to its CDN).
+if OUTPUT_DIR.exists():
     app.mount("/outputs", StaticFiles(directory=str(OUTPUT_DIR)), name="outputs")
 
 _state_lock = threading.Lock()
@@ -244,10 +254,10 @@ def ask(req: AskRequest):
 # --------------------------------------------------------------- frontend --
 @app.get("/")
 def serve_index():
-    """Local-dev convenience only; on Vercel, index.html is served as a
-    static asset and this route is never reached (rewrites only cover
-    /api/*)."""
-    index_path = BASE_DIR / "index.html"
+    """Local-dev convenience (plain uvicorn has no platform-level static
+    serving). On Vercel, Vercel's CDN serves public/index.html directly and
+    this route is not reached for '/'."""
+    index_path = PUBLIC_DIR / "index.html"
     if index_path.exists():
         return FileResponse(index_path)
     raise HTTPException(status_code=404, detail="index.html not found")

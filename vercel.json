@@ -1,11 +1,8 @@
 {
-  "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/index.py" }
-  ],
   "functions": {
     "api/index.py": {
-      "memory": 1024,
-      "maxDuration": 30
+      "maxDuration": 30,
+      "excludeFiles": "{tests/**,reference/**,requirements-local.txt,requirements-dev.txt,outputs/chroma_db/**}"
     }
   },
   "env": {
