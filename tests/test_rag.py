@@ -29,16 +29,19 @@ def test_duplicate_charge_answer_is_billing_only(rag):
     assert r["citations"] == ["Billing_Policy.txt"]
 
 
-@pytest.mark.parametrize("query", [
-    "What is your refund policy?",
-    "How do refunds work?",
-    "Tell me about getting my money back for a return.",
-    "If my order is late, what happens?",
-    "Is there a warranty on headphones?",
-    "What should I do if I received the wrong item in my order?",
-    "Can I get a refund for an opened product?",
-    "How soon will delayed shipments be escalated?",
-])
+@pytest.mark.parametrize(
+    "query",
+    [
+        "What is your refund policy?",
+        "How do refunds work?",
+        "Tell me about getting my money back for a return.",
+        "If my order is late, what happens?",
+        "Is there a warranty on headphones?",
+        "What should I do if I received the wrong item in my order?",
+        "Can I get a refund for an opened product?",
+        "How soon will delayed shipments be escalated?",
+    ],
+)
 def test_unseen_paraphrased_policy_questions_are_answerable(rag, query):
     """A6: policy questions beyond the six official examples, phrased
     differently from anything used while building the composer/thresholds."""
@@ -47,19 +50,24 @@ def test_unseen_paraphrased_policy_questions_are_answerable(rag, query):
     assert len(r["citations"]) > 0
 
 
-@pytest.mark.parametrize("query", [
-    "Do you offer price matching with competitors?",
-    "Can I pay in installments?",
-    "What is your student discount policy?",
-    "Do you accept returns on sale items after 30 days?",
-    "What happens if I lose my proof of purchase but the product is defective?",
-])
+@pytest.mark.parametrize(
+    "query",
+    [
+        "Do you offer price matching with competitors?",
+        "Can I pay in installments?",
+        "What is your student discount policy?",
+        "Do you accept returns on sale items after 30 days?",
+        "What happens if I lose my proof of purchase but the product is defective?",
+    ],
+)
 def test_additional_unsupported_in_domain_questions_abstain_or_partial(rag, query):
     """A6: plausible-sounding, genuinely in-domain (retail/policy) questions
     that are nonetheless not addressed anywhere in the six supplied
     documents - must not be answered with a fabricated/overreaching claim."""
     r = rag.answer(query)
-    assert r["sufficient"] is False, f"{query!r} should not be confidently answered: {r['answer']}"
+    assert (
+        r["sufficient"] is False
+    ), f"{query!r} should not be confidently answered: {r['answer']}"
 
 
 def test_retrieve_is_bounded(rag):

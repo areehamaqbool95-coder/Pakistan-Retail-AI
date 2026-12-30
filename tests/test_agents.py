@@ -115,6 +115,7 @@ def test_single_review_classification_via_agent(orchestrator):
 
 # --- Regression tests for the Recommendation Agent comprehensiveness fixes ---
 
+
 def test_investigation_query_covers_all_complaint_categories(orchestrator):
     r = orchestrator.handle("Which products should management investigate first?")
     for category in ["Delivery", "Product Defect", "Billing", "Order Fulfillment"]:
@@ -127,7 +128,9 @@ def test_investigation_query_identifies_multiple_priority_products(orchestrator)
     assert "by defect COUNT" in r.answer
     # Earbuds leads by rate; Earbuds also leads by count - both dimensions present.
     assert "Earbuds" in r.answer
-    assert "Mouse" in r.answer or "Headphones" in r.answer  # at least one more product named
+    assert (
+        "Mouse" in r.answer or "Headphones" in r.answer
+    )  # at least one more product named
 
 
 def test_investigation_query_cross_references_revenue_exposure(orchestrator):
@@ -155,18 +158,31 @@ def test_query_6_combines_analysis_and_policy_with_real_citations(orchestrator):
     assert "Relevant company policy" in r.answer
 
 
-@pytest.mark.parametrize("query,expected_agent", [
-    ("What's our best-selling product by revenue?", "Data Analyst Agent"),
-    ("Tell me the product with the most quality complaints.", "Classification Agent"),
-    ("What is your policy on refunds?", "Knowledge Agent"),
-    ("Could you suggest which items need urgent attention?", "Recommendation Agent"),
-])
-def test_paraphrased_official_queries_still_route_correctly(orchestrator, query, expected_agent):
+@pytest.mark.parametrize(
+    "query,expected_agent",
+    [
+        ("What's our best-selling product by revenue?", "Data Analyst Agent"),
+        (
+            "Tell me the product with the most quality complaints.",
+            "Classification Agent",
+        ),
+        ("What is your policy on refunds?", "Knowledge Agent"),
+        (
+            "Could you suggest which items need urgent attention?",
+            "Recommendation Agent",
+        ),
+    ],
+)
+def test_paraphrased_official_queries_still_route_correctly(
+    orchestrator, query, expected_agent
+):
     """A6: the six official questions paraphrased in different words than
     the grading brief uses, to confirm routing generalizes rather than
     pattern-matching the exact official phrasing."""
     r = orchestrator.handle(query)
-    assert expected_agent in r.routed_to, f"{query!r} did not route to {expected_agent}: {r.routed_to}"
+    assert (
+        expected_agent in r.routed_to
+    ), f"{query!r} did not route to {expected_agent}: {r.routed_to}"
     assert "unknown_intent" not in r.warnings
 
 

@@ -319,7 +319,11 @@ class RecommendationAgent:
         flagged_products: list[str] = []
 
         # --- 1. Complaint category breakdown with a concrete action each ---
-        if classification and classification.status == "ok" and "category_counts" in classification.data:
+        if (
+            classification
+            and classification.status == "ok"
+            and "category_counts" in classification.data
+        ):
             based_on.append("Classification Agent")
             counts = classification.data["category_counts"]
             total = sum(counts.values())
@@ -333,21 +337,38 @@ class RecommendationAgent:
                     f"{CATEGORY_ACTIONS.get(cat, 'investigate the underlying cause')}"
                     for cat, n in complaint_categories
                 ]
-                lines.append("Complaint category breakdown and recommended action per category: " + "; ".join(parts) + ".")
+                lines.append(
+                    "Complaint category breakdown and recommended action per category: "
+                    + "; ".join(parts)
+                    + "."
+                )
 
         # --- 2. Multi-product prioritization: rate AND count are both reported, never conflated ---
-        if classification and classification.status == "ok" and "defect_rates" in classification.data:
+        if (
+            classification
+            and classification.status == "ok"
+            and "defect_rates" in classification.data
+        ):
             rates = classification.data["defect_rates"]  # already sorted desc by rate
             top_by_rate = rates[:3]
             top_by_count = sorted(rates, key=lambda r: -r["defect_reviews"])[:3]
-            flagged_products = list(dict.fromkeys(
-                [r["product_name"] for r in top_by_rate] + [r["product_name"] for r in top_by_count]
-            ))
+            flagged_products = list(
+                dict.fromkeys(
+                    [r["product_name"] for r in top_by_rate]
+                    + [r["product_name"] for r in top_by_count]
+                )
+            )
             lines.append(
                 "Priority products by defect RATE: "
-                + ", ".join(f"{r['product_name']} ({r['rate_pct']:.1f}%, {r['defect_reviews']}/{r['total_reviews']} reviews)" for r in top_by_rate)
+                + ", ".join(
+                    f"{r['product_name']} ({r['rate_pct']:.1f}%, {r['defect_reviews']}/{r['total_reviews']} reviews)"
+                    for r in top_by_rate
+                )
                 + ". Priority products by defect COUNT: "
-                + ", ".join(f"{r['product_name']} ({r['defect_reviews']} reviews)" for r in top_by_count)
+                + ", ".join(
+                    f"{r['product_name']} ({r['defect_reviews']} reviews)"
+                    for r in top_by_count
+                )
                 + "."
             )
             if top_by_rate:
@@ -356,7 +377,11 @@ class RecommendationAgent:
                 kpis.append(
                     f"Target: reduce {r0['product_name']}'s defect review rate from {r0['rate_pct']:.1f}% to under {target:.1f}% within two quarters."
                 )
-        elif classification and classification.status == "ok" and "product_defect_rate" in classification.data:
+        elif (
+            classification
+            and classification.status == "ok"
+            and "product_defect_rate" in classification.data
+        ):
             row = classification.data["product_defect_rate"]
             flagged_products = [row["product_name"]]
             lines.append(
@@ -367,7 +392,9 @@ class RecommendationAgent:
         # --- 3. Revenue exposure cross-reference for the flagged products ---
         if analyst and analyst.status == "ok":
             based_on.append("Data Analyst Agent")
-            revenue_by_product = {r["product_name"]: r for r in analyst.data.get("by_product_revenue", [])}
+            revenue_by_product = {
+                r["product_name"]: r for r in analyst.data.get("by_product_revenue", [])
+            }
             exposure = [
                 f"{name} (PKR {revenue_by_product[name]['net_pkr']:,.0f})"
                 for name in flagged_products
@@ -375,7 +402,8 @@ class RecommendationAgent:
             ]
             if exposure:
                 lines.append(
-                    "Revenue exposure for these flagged products: " + ", ".join(exposure)
+                    "Revenue exposure for these flagged products: "
+                    + ", ".join(exposure)
                     + " - a quality or fulfillment issue here carries outsized financial impact relative to lower-revenue SKUs."
                 )
             top_product = analyst.data.get("top_product")
@@ -397,7 +425,11 @@ class RecommendationAgent:
             based_on.append("Knowledge Agent")
         else:
             queried = 0
-            if classification and classification.status == "ok" and "category_counts" in classification.data:
+            if (
+                classification
+                and classification.status == "ok"
+                and "category_counts" in classification.data
+            ):
                 for cat, n in complaint_categories:
                     if queried >= 2:
                         break
@@ -410,7 +442,9 @@ class RecommendationAgent:
                             policy_texts.append(fr.data.get("answer", ""))
                             citations.update(fr.data.get("citations", []))
             if flagged_products:
-                fr = self.knowledge_agent.run(f"What is the warranty and return policy for {flagged_products[0]}?")
+                fr = self.knowledge_agent.run(
+                    f"What is the warranty and return policy for {flagged_products[0]}?"
+                )
                 followups.append(fr)
                 if fr.status == "ok":
                     policy_texts.append(fr.data.get("answer", ""))
@@ -571,12 +605,16 @@ class MultiAgentOrchestrator:
                 # Agent made on its own initiative - each recorded in the
                 # trace and counted in routed_to like any other invocation.
                 routed.append(followup.agent)
-                trace.append({
-                    "agent": followup.agent,
-                    "status": followup.status,
-                    "summary": f"[targeted follow-up for Recommendation Agent] {followup.summary}",
-                })
-                if followup.status == "ok" and ("knowledge" not in results or results["knowledge"].status != "ok"):
+                trace.append(
+                    {
+                        "agent": followup.agent,
+                        "status": followup.status,
+                        "summary": f"[targeted follow-up for Recommendation Agent] {followup.summary}",
+                    }
+                )
+                if followup.status == "ok" and (
+                    "knowledge" not in results or results["knowledge"].status != "ok"
+                ):
                     results["knowledge"] = followup
             results["recommendation"] = r
             routed.append(r.agent)

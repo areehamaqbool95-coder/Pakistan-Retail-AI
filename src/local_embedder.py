@@ -45,7 +45,9 @@ def _default_cache_root() -> Path:
     return Path.home() / ".cache" / "chroma" / "onnx_models"
 
 
-DEFAULT_CACHE_DIR = Path(os.getenv("MODEL_CACHE_DIR", str(_default_cache_root()))) / MODEL_NAME
+DEFAULT_CACHE_DIR = (
+    Path(os.getenv("MODEL_CACHE_DIR", str(_default_cache_root()))) / MODEL_NAME
+)
 
 
 def _sha256_of_file(path: Path) -> str:

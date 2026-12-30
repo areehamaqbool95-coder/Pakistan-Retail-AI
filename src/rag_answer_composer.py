@@ -65,11 +65,16 @@ UNSUPPORTED_PROBES: list[tuple[re.Pattern, str]] = [
         "the live status of one specific customer's order/refund (no order-status lookup is in these policy documents)",
     ),
     (
-        re.compile(r"\b(sale|clearance|final sale)\b.{0,20}\bitems?\b|\bclearance\b", re.I),
+        re.compile(
+            r"\b(sale|clearance|final sale)\b.{0,20}\bitems?\b|\bclearance\b", re.I
+        ),
         "whether sale/clearance items are exempt from the standard return window",
     ),
     (
-        re.compile(r"\blos(?:t|e|ing)\b.{0,20}\b(proof of purchase|receipt)\b|\bwithout\b.{0,10}\breceipt\b", re.I),
+        re.compile(
+            r"\blos(?:t|e|ing)\b.{0,20}\b(proof of purchase|receipt)\b|\bwithout\b.{0,10}\breceipt\b",
+            re.I,
+        ),
         "what happens if proof of purchase/receipt has been lost",
     ),
 ]
@@ -129,7 +134,8 @@ def _compose_extractive(hits: list[dict], injection_flags: list[str]) -> dict:
     lead_source = ordered[0]["source"]
     included = [h for h in ordered if h["source"] == lead_source]
     included += [
-        h for h in ordered
+        h
+        for h in ordered
         if h["source"] != lead_source and h["score"] >= SIM_THRESHOLD_SUFFICIENT
     ]
     # Read in source-document order (line_start), lead document's clauses first.

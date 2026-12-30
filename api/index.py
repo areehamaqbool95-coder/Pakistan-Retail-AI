@@ -79,7 +79,9 @@ def _error_response(status_code: int, message: str) -> JSONResponse:
     return JSONResponse(status_code=status_code, content={"error": message})
 
 
-def _log_and_generic_error(status_code: int, context: str, exc: Exception) -> JSONResponse:
+def _log_and_generic_error(
+    status_code: int, context: str, exc: Exception
+) -> JSONResponse:
     """Logs the real exception server-side only; the client only ever sees a
     generic, non-identifying message. Raw exception text (which can embed
     local filesystem paths, e.g. a FileNotFoundError on a Windows dev
@@ -226,7 +228,9 @@ def rag(req: RagRequest):
     try:
         return orch.rag.answer(req.query, top_k=req.top_k)
     except Exception as e:  # noqa: BLE001
-        return _log_and_generic_error(500, "Unexpected error answering the policy question", e)
+        return _log_and_generic_error(
+            500, "Unexpected error answering the policy question", e
+        )
 
 
 # -------------------------------------------------------------------- ask --
