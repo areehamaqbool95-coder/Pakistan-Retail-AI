@@ -84,6 +84,10 @@ Local/dev/CI use the full ChromaDB + bundled ONNX embedding backend (`RAG_BACKEN
 - **GitHub**: this repository is published, under the intended project owner's own account, at the URL recorded in `Submission_Links.md`. The CI workflow (`.github/workflows/ci.yml`) runs automatically on every push to `main`; see `Submission_Links.md` for the latest run ID/status/link. The repository is **private** - see `docs/EVALUATOR_ACCESS.md` for how an evaluator is granted read access without changing that visibility.
 - **Vercel**: deployed via direct CLI upload (`vercel --prod`) to the project owner's own Vercel account/project rather than through GitHub Git-integration, so the deployment is not tied to any particular GitHub account and can be re-deployed/transferred independently. See `Submission_Links.md` for the live production URL.
 
+## Development disclosure
+
+This project was built with an AI coding assistant (Claude Code) under the project owner's direction and review - the owner directed scope, verified every figure against independent computation, and approved each deployment step. No part of the running application (classifier, RAG retrieval/composition, or agent logic) calls an LLM or any external AI API at request time; see "Known limitations" below.
+
 ## Known limitations (explicit, not hidden)
 
 - `examples.csv` and the original starter `README.txt` were not supplied with this dataset (see `docs/DATA_DICTIONARY.md` for the full explanation) and have not been fabricated.

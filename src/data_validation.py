@@ -1,6 +1,6 @@
 """Schema validation and deterministic cleaning for orders/products/reviews.
 
-Design goals (see CLAUDE_CODE_MASTER_PROMPT.md section 2):
+Design goals:
   - Validate required columns, primary keys, foreign keys, allowed statuses,
     dates, numeric ranges and uniqueness before any revenue math runs.
   - Remove only *exact* full-row duplicate orders; never silently impute

@@ -1,14 +1,14 @@
 """Deterministic, rule-based review classifier (no ML training, no API key).
 
-Design notes (see CLAUDE_CODE_MASTER_PROMPT.md section 2):
+Design notes:
   - General phrase/regex rules, not a lookup table keyed on the 25 observed
     review strings. The 25 strings happen to be covered because the rules
     are written to cover their underlying phenomena (and plausible
     paraphrases of them), not because the strings are special-cased.
-  - Explicit disambiguation for overlapping surface forms the prompt calls
-    out by name: "wrong address" (Delivery) vs "wrong item/product/colour"
-    (Order Fulfillment); "stopped tracking/tracking stopped updating"
-    (Delivery) vs "stopped working" (Product Defect).
+  - Explicit disambiguation for overlapping surface forms: "wrong address"
+    (Delivery) vs "wrong item/product/colour" (Order Fulfillment);
+    "stopped tracking/tracking stopped updating" (Delivery) vs
+    "stopped working" (Product Defect).
   - Negation-aware positive-sentiment matching ("not satisfied" must not
     count as Positive Feedback).
   - Every input receives one of the five mandated categories, but outputs
