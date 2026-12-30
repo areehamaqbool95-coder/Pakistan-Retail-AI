@@ -255,19 +255,38 @@ class KnowledgeAgent:
         return AgentResult("Knowledge Agent", status, res["answer"], res)
 
 
+CATEGORY_ACTIONS = {
+    "Delivery": "audit courier SLAs and the delayed-order escalation process",
+    "Product Defect": "tighten incoming/outgoing QA and expand proactive replacement or repair outreach for the highest-defect-rate products",
+    "Billing": "add duplicate-charge detection at checkout and audit discount/promo-code application",
+    "Order Fulfillment": "improve pick/pack accuracy checks and pre-shipment item/colour verification",
+}
+
+# Targeted policy sub-queries used only when the original user query was too
+# broad for Knowledge to ground an answer in (see _gather_policy_grounding).
+CATEGORY_POLICY_QUERIES = {
+    "Delivery": "What is the policy for delayed deliveries and courier escalation?",
+    "Billing": "What is the refund and billing policy for duplicate charges?",
+    "Order Fulfillment": "What is the policy for missing or incorrect products?",
+}
+
+
 class RecommendationAgent:
     """Combines Data Analyst + Classification + Knowledge evidence into
-    specific, policy-aligned, measurable suggestions. Never claims causation
-    or guaranteed ROI, and never asserts an individual customer's eligibility.
+    specific, policy-aligned, measurable suggestions covering every
+    complaint category present in the data (not just the single top
+    product), cross-referenced against revenue exposure. Never claims
+    causation or guaranteed ROI, and never asserts an individual customer's
+    eligibility.
 
     If the user's own query was too broad/generic for the Knowledge Agent to
     ground an answer in (e.g. "recommend improvements based on company
-    policies" has no single matching policy fact), this agent issues ONE
-    additional, targeted follow-up query derived from whatever product
-    Classification/Data Analyst already flagged (e.g. "What is the warranty
-    and return policy for Earbuds?") rather than silently dropping the
-    policy half of its own job. That follow-up is a real extra agent call,
-    not a canned string, and the Manager records it in the trace."""
+    policies" has no single matching policy fact), this agent issues
+    targeted follow-up queries of its own - one per complaint category with
+    meaningful volume, plus one for the top defect-rate product - rather
+    than silently dropping the policy half of its own job. Every follow-up
+    is a real extra agent call, not a canned string, and the Manager records
+    each one in the trace. Policy text is never truncated mid-sentence."""
 
     def __init__(self, knowledge_agent: "KnowledgeAgent"):
         self.knowledge_agent = knowledge_agent
@@ -278,7 +297,7 @@ class RecommendationAgent:
         analyst: AgentResult | None,
         classification: AgentResult | None,
         knowledge: AgentResult | None,
-    ) -> tuple[AgentResult, AgentResult | None]:
+    ) -> tuple[AgentResult, list[AgentResult]]:
         if not any(
             r is not None and r.status == "ok"
             for r in (analyst, classification, knowledge)
@@ -291,69 +310,119 @@ class RecommendationAgent:
                     "returned usable data for this query, and none did.",
                     {"based_on": []},
                 ),
-                None,
+                [],
             )
 
         lines: list[str] = []
         kpis: list[str] = []
-        citations: list[str] = []
         based_on: list[str] = []
-        flagged_product: str | None = None
+        flagged_products: list[str] = []
 
-        if (
-            classification
-            and classification.status == "ok"
-            and "top_by_rate" in classification.data
-        ):
-            top = classification.data["top_by_rate"]
-            flagged_product = top["product_name"]
-            lines.append(
-                f"Prioritize quality review for {top['product_name']}: it has the highest defect review rate at "
-                f"{top['rate_pct']:.2f}% ({top['defect_reviews']} of {top['total_reviews']} linked reviews)."
-            )
-            target = max(5.0, round(top["rate_pct"] / 2, 1))
-            kpis.append(
-                f"Target: reduce {top['product_name']}'s defect review rate from {top['rate_pct']:.1f}% to under {target:.1f}% within two quarters."
-            )
+        # --- 1. Complaint category breakdown with a concrete action each ---
+        if classification and classification.status == "ok" and "category_counts" in classification.data:
             based_on.append("Classification Agent")
-        elif (
-            classification
-            and classification.status == "ok"
-            and "product_defect_rate" in classification.data
-        ):
+            counts = classification.data["category_counts"]
+            total = sum(counts.values())
+            complaint_categories = sorted(
+                ((cat, n) for cat, n in counts.items() if cat != "Positive Feedback"),
+                key=lambda kv: -kv[1],
+            )
+            if complaint_categories:
+                parts = [
+                    f"{cat}: {n} reviews ({(n / total * 100) if total else 0:.1f}% of all reviews) - "
+                    f"{CATEGORY_ACTIONS.get(cat, 'investigate the underlying cause')}"
+                    for cat, n in complaint_categories
+                ]
+                lines.append("Complaint category breakdown and recommended action per category: " + "; ".join(parts) + ".")
+
+        # --- 2. Multi-product prioritization: rate AND count are both reported, never conflated ---
+        if classification and classification.status == "ok" and "defect_rates" in classification.data:
+            rates = classification.data["defect_rates"]  # already sorted desc by rate
+            top_by_rate = rates[:3]
+            top_by_count = sorted(rates, key=lambda r: -r["defect_reviews"])[:3]
+            flagged_products = list(dict.fromkeys(
+                [r["product_name"] for r in top_by_rate] + [r["product_name"] for r in top_by_count]
+            ))
+            lines.append(
+                "Priority products by defect RATE: "
+                + ", ".join(f"{r['product_name']} ({r['rate_pct']:.1f}%, {r['defect_reviews']}/{r['total_reviews']} reviews)" for r in top_by_rate)
+                + ". Priority products by defect COUNT: "
+                + ", ".join(f"{r['product_name']} ({r['defect_reviews']} reviews)" for r in top_by_count)
+                + "."
+            )
+            if top_by_rate:
+                r0 = top_by_rate[0]
+                target = max(5.0, round(r0["rate_pct"] / 2, 1))
+                kpis.append(
+                    f"Target: reduce {r0['product_name']}'s defect review rate from {r0['rate_pct']:.1f}% to under {target:.1f}% within two quarters."
+                )
+        elif classification and classification.status == "ok" and "product_defect_rate" in classification.data:
             row = classification.data["product_defect_rate"]
-            flagged_product = row["product_name"]
+            flagged_products = [row["product_name"]]
             lines.append(
-                f"{row['product_name']} defect rate is {row['rate_pct']:.2f}% ({row['defect_reviews']}/{row['total_reviews']}); monitor against the fleet-wide distribution before reallocating QA resources."
+                f"{row['product_name']} defect rate is {row['rate_pct']:.2f}% ({row['defect_reviews']}/{row['total_reviews']}); "
+                "monitor against the fleet-wide distribution before reallocating QA resources."
             )
-            based_on.append("Classification Agent")
 
-        if analyst and analyst.status == "ok" and "top_product" in analyst.data:
-            tp = analyst.data["top_product"]
-            flagged_product = flagged_product or tp["product_name"]
-            lines.append(
-                f"Revenue context: {tp['product_name']} accounts for PKR {tp['net_pkr']:,.0f} in the filtered scope, "
-                "so any quality or fulfillment issue on it has outsized revenue exposure relative to lower-revenue SKUs."
-            )
+        # --- 3. Revenue exposure cross-reference for the flagged products ---
+        if analyst and analyst.status == "ok":
             based_on.append("Data Analyst Agent")
+            revenue_by_product = {r["product_name"]: r for r in analyst.data.get("by_product_revenue", [])}
+            exposure = [
+                f"{name} (PKR {revenue_by_product[name]['net_pkr']:,.0f})"
+                for name in flagged_products
+                if name in revenue_by_product
+            ]
+            if exposure:
+                lines.append(
+                    "Revenue exposure for these flagged products: " + ", ".join(exposure)
+                    + " - a quality or fulfillment issue here carries outsized financial impact relative to lower-revenue SKUs."
+                )
+            top_product = analyst.data.get("top_product")
+            if top_product and top_product.get("product_name") not in flagged_products:
+                lines.append(
+                    f"Separately, {top_product['product_name']} is the top revenue product in this scope "
+                    f"(PKR {top_product['net_pkr']:,.0f}) and warrants continued monitoring even without an elevated defect signal."
+                )
 
-        knowledge_followup: AgentResult | None = None
-        effective_knowledge = knowledge
-        if (not knowledge or knowledge.status != "ok") and flagged_product:
-            targeted_query = f"What is the warranty and return policy for {flagged_product}?"
-            knowledge_followup = self.knowledge_agent.run(targeted_query)
-            if knowledge_followup.status == "ok":
-                effective_knowledge = knowledge_followup
+        # --- 4. Policy grounding: use the original Knowledge result if it was
+        # sufficient, otherwise issue targeted follow-ups (full text, no truncation) ---
+        policy_texts: list[str] = []
+        citations: set[str] = set()
+        followups: list[AgentResult] = []
 
-        if effective_knowledge and effective_knowledge.status == "ok":
-            lines.append(
-                f"Align any customer-facing action with existing policy rather than ad hoc promises: {effective_knowledge.data.get('answer', '')[:260]}"
-            )
-            citations = effective_knowledge.data.get("citations", [])
+        if knowledge and knowledge.status == "ok":
+            policy_texts.append(knowledge.data.get("answer", ""))
+            citations.update(knowledge.data.get("citations", []))
             based_on.append("Knowledge Agent")
-        elif knowledge_followup is not None:
+        else:
+            queried = 0
+            if classification and classification.status == "ok" and "category_counts" in classification.data:
+                for cat, n in complaint_categories:
+                    if queried >= 2:
+                        break
+                    sub_query = CATEGORY_POLICY_QUERIES.get(cat)
+                    if sub_query and n > 0:
+                        fr = self.knowledge_agent.run(sub_query)
+                        followups.append(fr)
+                        queried += 1
+                        if fr.status == "ok":
+                            policy_texts.append(fr.data.get("answer", ""))
+                            citations.update(fr.data.get("citations", []))
+            if flagged_products:
+                fr = self.knowledge_agent.run(f"What is the warranty and return policy for {flagged_products[0]}?")
+                followups.append(fr)
+                if fr.status == "ok":
+                    policy_texts.append(fr.data.get("answer", ""))
+                    citations.update(fr.data.get("citations", []))
+            if followups:
+                based_on.append("Knowledge Agent")
+
+        if policy_texts:
+            lines.append("Relevant company policy: " + " ".join(policy_texts))
+        elif followups:
             lines.append(
-                "No specific policy clause could be grounded for this recommendation even after a targeted lookup; "
+                "No specific policy clause could be grounded for this recommendation even after targeted lookups; "
                 "any customer-facing action should still be checked against the current policy documents manually."
             )
 
@@ -371,9 +440,14 @@ class RecommendationAgent:
             "Recommendation Agent",
             "ok",
             " ".join(lines),
-            {"kpis": kpis, "citations": citations, "based_on": based_on},
+            {
+                "kpis": kpis,
+                "citations": sorted(citations),
+                "based_on": based_on,
+                "priority_products": flagged_products,
+            },
         )
-        return result, knowledge_followup
+        return result, followups
 
 
 class MultiAgentOrchestrator:
@@ -486,23 +560,23 @@ class MultiAgentOrchestrator:
             )
 
         if "Recommendation Agent" in intent.agents:
-            r, followup = self.recommendation_agent.run(
+            r, followups = self.recommendation_agent.run(
                 query,
                 results.get("analyst"),
                 results.get("classification"),
                 results.get("knowledge"),
             )
-            if followup is not None:
-                # A real, additional Knowledge Agent call the Recommendation
-                # Agent made on its own initiative - recorded in the trace
-                # and counted in routed_to like any other agent invocation.
+            for followup in followups:
+                # Real, additional Knowledge Agent calls the Recommendation
+                # Agent made on its own initiative - each recorded in the
+                # trace and counted in routed_to like any other invocation.
                 routed.append(followup.agent)
                 trace.append({
                     "agent": followup.agent,
                     "status": followup.status,
                     "summary": f"[targeted follow-up for Recommendation Agent] {followup.summary}",
                 })
-                if "knowledge" not in results or results["knowledge"].status != "ok":
+                if followup.status == "ok" and ("knowledge" not in results or results["knowledge"].status != "ok"):
                     results["knowledge"] = followup
             results["recommendation"] = r
             routed.append(r.agent)

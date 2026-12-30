@@ -8,6 +8,60 @@ def rag():
     return PolicyRAG()
 
 
+def test_refund_policy_includes_both_billing_clauses_no_unrelated_warranty(rag):
+    """Regression test for an external audit finding: the extractive
+    composer originally took only one chunk per source, dropping the
+    "5-7 business days" clause, while a weakly-related Warranty_Policy
+    chunk (below the sufficiency bar) rode along uninvited."""
+    r = rag.answer("What is the company's refund policy?")
+    assert r["sufficient"] is True
+    assert "5-7 business days" in r["answer"]
+    assert "original payment method" in r["answer"]
+    assert r["citations"] == ["Billing_Policy.txt"]
+    assert "warranty" not in r["answer"].lower()
+    assert "repair" not in r["answer"].lower()
+
+
+def test_duplicate_charge_answer_is_billing_only(rag):
+    r = rag.answer("What happens if I was charged twice for duplicate charges?")
+    assert r["sufficient"] is True
+    assert "transaction references" in r["answer"]
+    assert r["citations"] == ["Billing_Policy.txt"]
+
+
+@pytest.mark.parametrize("query", [
+    "What is your refund policy?",
+    "How do refunds work?",
+    "Tell me about getting my money back for a return.",
+    "If my order is late, what happens?",
+    "Is there a warranty on headphones?",
+    "What should I do if I received the wrong item in my order?",
+    "Can I get a refund for an opened product?",
+    "How soon will delayed shipments be escalated?",
+])
+def test_unseen_paraphrased_policy_questions_are_answerable(rag, query):
+    """A6: policy questions beyond the six official examples, phrased
+    differently from anything used while building the composer/thresholds."""
+    r = rag.answer(query)
+    assert r["sufficient"] is True, f"{query!r} unexpectedly abstained: {r['answer']}"
+    assert len(r["citations"]) > 0
+
+
+@pytest.mark.parametrize("query", [
+    "Do you offer price matching with competitors?",
+    "Can I pay in installments?",
+    "What is your student discount policy?",
+    "Do you accept returns on sale items after 30 days?",
+    "What happens if I lose my proof of purchase but the product is defective?",
+])
+def test_additional_unsupported_in_domain_questions_abstain_or_partial(rag, query):
+    """A6: plausible-sounding, genuinely in-domain (retail/policy) questions
+    that are nonetheless not addressed anywhere in the six supplied
+    documents - must not be answered with a fabricated/overreaching claim."""
+    r = rag.answer(query)
+    assert r["sufficient"] is False, f"{query!r} should not be confidently answered: {r['answer']}"
+
+
 def test_retrieve_is_bounded(rag):
     from src.config import RAG_TOP_K_MAX
 

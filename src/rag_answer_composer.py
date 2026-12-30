@@ -64,6 +64,14 @@ UNSUPPORTED_PROBES: list[tuple[re.Pattern, str]] = [
         re.compile(r"\bmy order #?\d+|status of my (?:order|refund)\b", re.I),
         "the live status of one specific customer's order/refund (no order-status lookup is in these policy documents)",
     ),
+    (
+        re.compile(r"\b(sale|clearance|final sale)\b.{0,20}\bitems?\b|\bclearance\b", re.I),
+        "whether sale/clearance items are exempt from the standard return window",
+    ),
+    (
+        re.compile(r"\blos(?:t|e|ing)\b.{0,20}\b(proof of purchase|receipt)\b|\bwithout\b.{0,10}\breceipt\b", re.I),
+        "what happens if proof of purchase/receipt has been lost",
+    ),
 ]
 
 
@@ -99,6 +107,17 @@ def _known_context_snippet(hits: list[dict]) -> str:
 
 
 def _compose_extractive(hits: list[dict], injection_flags: list[str]) -> dict:
+    """Builds the answer from (a) EVERY chunk in the lead (highest-scoring)
+    document that cleared the partial-relevance bar - a single policy
+    document often spreads one answer across more than one clause, e.g.
+    Billing_Policy.txt states the payment-method clause and the 5-7
+    business-day clause as separate sentences - and (b) a chunk from a
+    DIFFERENT document only if that chunk is independently a strong match on
+    its own (>= SIM_THRESHOLD_SUFFICIENT), not merely "somewhat related" to
+    the lead. This is what stops a tangential clause (e.g. a Warranty
+    sentence that shares vocabulary with a refund question) from riding
+    along uninvited. `evidence`/`citations` always match exactly what the
+    prose actually quotes - never a superset."""
     seen_text = set()
     ordered: list[dict] = []
     for h in hits:
@@ -107,19 +126,22 @@ def _compose_extractive(hits: list[dict], injection_flags: list[str]) -> dict:
         seen_text.add(h["text"])
         ordered.append(h)
 
-    lead = ordered[0]
-    answer_lines = [lead["text"]]
-    for h in ordered[1:]:
-        if h["source"] != lead["source"]:
-            answer_lines.append(h["text"])
-    answer_text = " ".join(answer_lines)
+    lead_source = ordered[0]["source"]
+    included = [h for h in ordered if h["source"] == lead_source]
+    included += [
+        h for h in ordered
+        if h["source"] != lead_source and h["score"] >= SIM_THRESHOLD_SUFFICIENT
+    ]
+    # Read in source-document order (line_start), lead document's clauses first.
+    included.sort(key=lambda h: (h["source"] != lead_source, h.get("line_start") or 0))
 
-    citations = sorted({h["source"] for h in ordered})
+    answer_text = " ".join(h["text"] for h in included)
+    citations = sorted({h["source"] for h in included})
     return {
         "answer": answer_text,
         "citations": citations,
         "sufficient": True,
-        "evidence": [_evidence_entry(h) for h in ordered],
+        "evidence": [_evidence_entry(h) for h in included],
         "injection_flags": injection_flags,
         "method": "extractive_retrieval",
     }

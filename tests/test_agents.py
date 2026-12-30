@@ -111,3 +111,69 @@ def test_single_review_classification_via_agent(orchestrator):
     )
     assert "Classification Agent" in r.routed_to
     assert "Product Defect" in r.answer
+
+
+# --- Regression tests for the Recommendation Agent comprehensiveness fixes ---
+
+def test_investigation_query_covers_all_complaint_categories(orchestrator):
+    r = orchestrator.handle("Which products should management investigate first?")
+    for category in ["Delivery", "Product Defect", "Billing", "Order Fulfillment"]:
+        assert category in r.answer, f"{category} missing from recommendation"
+
+
+def test_investigation_query_identifies_multiple_priority_products(orchestrator):
+    r = orchestrator.handle("Which products should management investigate first?")
+    assert "by defect RATE" in r.answer
+    assert "by defect COUNT" in r.answer
+    # Earbuds leads by rate; Earbuds also leads by count - both dimensions present.
+    assert "Earbuds" in r.answer
+    assert "Mouse" in r.answer or "Headphones" in r.answer  # at least one more product named
+
+
+def test_investigation_query_cross_references_revenue_exposure(orchestrator):
+    r = orchestrator.handle("Which products should management investigate first?")
+    assert "Revenue exposure" in r.answer
+    assert "PKR" in r.answer
+
+
+def test_recommendation_never_truncates_policy_text_mid_sentence(orchestrator):
+    r = orchestrator.handle(
+        "Analyze customer complaints and recommend improvements based on company policies."
+    )
+    # the old bug cut off at 260 chars producing a dangling word like "repair du"
+    assert "repair du " not in r.answer
+    assert not r.answer.rstrip().endswith(("du", "repai", "qualif"))
+
+
+def test_query_6_combines_analysis_and_policy_with_real_citations(orchestrator):
+    r = orchestrator.handle(
+        "Analyze customer complaints and recommend improvements based on company policies."
+    )
+    assert len(r.citations) > 0
+    assert any(c.endswith(".txt") for c in r.citations)
+    assert "Complaint category breakdown" in r.answer
+    assert "Relevant company policy" in r.answer
+
+
+@pytest.mark.parametrize("query,expected_agent", [
+    ("What's our best-selling product by revenue?", "Data Analyst Agent"),
+    ("Tell me the product with the most quality complaints.", "Classification Agent"),
+    ("What is your policy on refunds?", "Knowledge Agent"),
+    ("Could you suggest which items need urgent attention?", "Recommendation Agent"),
+])
+def test_paraphrased_official_queries_still_route_correctly(orchestrator, query, expected_agent):
+    """A6: the six official questions paraphrased in different words than
+    the grading brief uses, to confirm routing generalizes rather than
+    pattern-matching the exact official phrasing."""
+    r = orchestrator.handle(query)
+    assert expected_agent in r.routed_to, f"{query!r} did not route to {expected_agent}: {r.routed_to}"
+    assert "unknown_intent" not in r.warnings
+
+
+def test_recommendation_agent_based_on_reflects_real_agents(orchestrator):
+    r = orchestrator.handle("Which products should management investigate first?")
+    rec = r.agent_results["recommendation"]
+    assert rec["data"]["based_on"]  # non-empty, not a canned placeholder
+    assert set(rec["data"]["based_on"]).issubset(
+        {"Classification Agent", "Data Analyst Agent", "Knowledge Agent"}
+    )
