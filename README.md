@@ -21,12 +21,14 @@ See `docs/DATA_DICTIONARY.md`, `docs/RUBRIC_MATRIX.md`, and `docs/VERIFICATION.m
 ```powershell
 py -3.10 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements-dev.txt
+pip install -r requirements-dev.txt     # full local/CI set: runtime + chromadb/matplotlib + test tooling
 python -m playwright install chromium   # only needed for the browser smoke tests
 python -m scripts.run_all               # one-command pipeline: clean -> analytics -> charts -> RAG index -> demo queries
 uvicorn api.index:app --reload --port 8000
 # open http://127.0.0.1:8000/
 ```
+
+Dependency files: `requirements.txt` is the lean production/runtime set (also what Vercel scans to auto-detect the FastAPI framework preset and bundles for the deployed function - deliberately excludes chromadb/matplotlib). `requirements-local.txt` adds chromadb + matplotlib for the full local pipeline (chart generation, ChromaDB-backed RAG). `requirements-dev.txt` adds pytest/ruff/playwright on top of that. For local development always install `requirements-dev.txt`.
 
 > **Note on this development machine**: the standard `venv`/`virtualenv` launcher could not spawn its own interpreter here (a managed-endpoint process-chaining restriction, not a code issue) - dependencies were installed directly into a dedicated Python 3.10 interpreter instead. Use a normal venv on an unrestricted machine; it works identically. See `docs/VERIFICATION.md`.
 
