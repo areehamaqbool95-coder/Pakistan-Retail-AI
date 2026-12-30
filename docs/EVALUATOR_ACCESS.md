@@ -1,6 +1,10 @@
-# Evaluator Access (private repository)
+# Evaluator Access
 
-The GitHub repository is **private** and stays that way unless the project owner explicitly approves changing its visibility. This document describes how to grant a specific evaluator read access without making the repository public.
+**Update (2026-12-31)**: following a final security/privacy/git-history audit that found no secrets, no real customer PII, and no license conflicts, the project owner explicitly approved making this repository **public**. No access-granting step is required - any evaluator can open https://github.com/areehamaqbool95-coder/Pakistan-Retail-AI and the Actions tab directly, with no GitHub account or authentication needed. The options below are retained as reference in case the repository is ever reverted to private.
+
+---
+
+The GitHub repository was **private** and stayed that way unless the project owner explicitly approved changing its visibility. This document describes how to grant a specific evaluator read access without making the repository public.
 
 ## Option 1 - Add the evaluator as a collaborator (recommended for a single named evaluator)
 

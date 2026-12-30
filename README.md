@@ -81,7 +81,7 @@ Local/dev/CI use the full ChromaDB + bundled ONNX embedding backend (`RAG_BACKEN
 
 ## Deployment
 
-- **GitHub**: this repository is published, under the intended project owner's own account, at the URL recorded in `Submission_Links.md`. The CI workflow (`.github/workflows/ci.yml`) runs automatically on every push to `main`; see `Submission_Links.md` for the latest run ID/status/link. The repository is **private** - see `docs/EVALUATOR_ACCESS.md` for how an evaluator is granted read access without changing that visibility.
+- **GitHub**: this repository is published, under the intended project owner's own account, at the URL recorded in `Submission_Links.md`. The CI workflow (`.github/workflows/ci.yml`) runs automatically on every push to `main`; see `Submission_Links.md` for the latest run ID/status/link. The repository is **public** (made so with the project owner's explicit approval after a final security/privacy/git-history audit found no secrets, real customer PII, or license conflicts) - the repository and every CI run are viewable without authentication; see `docs/EVALUATOR_ACCESS.md` for the (now unnecessary) private-repo access options kept as reference.
 - **Vercel**: deployed via direct CLI upload (`vercel --prod`) to the project owner's own Vercel account/project rather than through GitHub Git-integration, so the deployment is not tied to any particular GitHub account and can be re-deployed/transferred independently. See `Submission_Links.md` for the live production URL.
 
 ## Development disclosure

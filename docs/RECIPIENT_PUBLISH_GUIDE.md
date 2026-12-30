@@ -50,4 +50,4 @@ The full suite should pass identically to the log in `docs/VERIFICATION.md`, sin
 
 ## Evaluator access
 
-The repository stays **private**. See `docs/EVALUATOR_ACCESS.md` for how to grant a specific evaluator read access without changing that visibility.
+As of 2026-12-31 the repository is **public** (made so with the account owner's explicit approval after a final security/privacy/git-history audit - see `docs/VERIFICATION.md` section 12); no access-granting step is needed. See `docs/EVALUATOR_ACCESS.md` for the private-repo access options kept as reference in case it is ever reverted.
