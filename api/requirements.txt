@@ -1,0 +1,13 @@
+# Lean, serverless-only dependency set for the Vercel Python function.
+# Deliberately excludes chromadb (and its kubernetes/opentelemetry/posthog/
+# grpc transitive dependencies) - see src/vector_index_export.py and
+# src/local_embedder.py, which reimplement retrieval with onnxruntime +
+# tokenizers only. RAG_BACKEND=numpy (set in vercel.json) selects this path.
+fastapi==0.115.6
+pydantic==2.10.4
+pandas==2.2.3
+numpy==1.26.4
+python-dotenv==1.0.1
+onnxruntime==1.19.2
+tokenizers==0.20.3
+httpx==0.28.1

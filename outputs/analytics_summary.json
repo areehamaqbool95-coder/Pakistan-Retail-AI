@@ -1,0 +1,557 @@
+{
+  "date_range": {
+    "min": "2026-01-01",
+    "max": "2026-06-30"
+  },
+  "data_quality": {
+    "raw_order_rows": 5015,
+    "exact_duplicate_rows_removed": 15,
+    "conflicting_duplicate_order_ids_quarantined": 0,
+    "invalid_rows_quarantined": 0,
+    "cleaned_order_rows": 5000,
+    "status_counts": {
+      "Completed": 4505,
+      "Returned": 285,
+      "Cancelled": 210
+    },
+    "channel_counts": {
+      "Store": 2519,
+      "Online": 2481
+    },
+    "city_counts": {
+      "Peshawar": 1033,
+      "Lahore": 1008,
+      "Multan": 1008,
+      "Karachi": 1004,
+      "Islamabad": 947
+    },
+    "null_counts_raw": {
+      "order_id": 0,
+      "order_date": 0,
+      "city": 0,
+      "product_id": 0,
+      "units": 0,
+      "discount_pct": 0,
+      "channel": 0,
+      "status": 0
+    },
+    "date_min": "2026-01-01",
+    "date_max": "2026-06-30",
+    "products_total": 12,
+    "product_categories": 4,
+    "reviews_total": 1200,
+    "reviews_unique_ids": 1200,
+    "orphan_reviews": 0,
+    "duplicate_review_ids": 0,
+    "issues": [
+      {
+        "severity": "warning",
+        "scope": "orders",
+        "code": "exact_duplicate_rows",
+        "message": "Removed 15 exact duplicate order rows (all columns identical).",
+        "count": 15
+      }
+    ]
+  },
+  "revenue": {
+    "completed_only": {
+      "scope": "completed_only",
+      "order_count": 4505,
+      "units": 13422,
+      "gross_pkr": 107295600.0,
+      "discount_pkr": 10787240.0,
+      "net_pkr": 96508360.0,
+      "average_order_value_pkr": 21422.499445061043
+    },
+    "all_status": {
+      "scope": "all_status",
+      "order_count": 5000,
+      "units": 14904,
+      "gross_pkr": 119514300.0,
+      "discount_pkr": 12087110.0,
+      "net_pkr": 107427190.0,
+      "average_order_value_pkr": 21485.438
+    },
+    "monthly_net_pkr": [
+      {
+        "month": "2026-06",
+        "net_pkr": 17040280.0,
+        "gross_pkr": 18992300.0,
+        "discount_pkr": 1952020.0,
+        "units": 2369,
+        "order_count": 811
+      },
+      {
+        "month": "2026-03",
+        "net_pkr": 16815095.0,
+        "gross_pkr": 18614000.0,
+        "discount_pkr": 1798905.0,
+        "units": 2248,
+        "order_count": 748
+      },
+      {
+        "month": "2026-05",
+        "net_pkr": 16411805.0,
+        "gross_pkr": 18236300.0,
+        "discount_pkr": 1824495.0,
+        "units": 2262,
+        "order_count": 747
+      },
+      {
+        "month": "2026-01",
+        "net_pkr": 16068925.0,
+        "gross_pkr": 17901700.0,
+        "discount_pkr": 1832775.0,
+        "units": 2231,
+        "order_count": 759
+      },
+      {
+        "month": "2026-04",
+        "net_pkr": 15413310.0,
+        "gross_pkr": 17196800.0,
+        "discount_pkr": 1783490.0,
+        "units": 2213,
+        "order_count": 745
+      },
+      {
+        "month": "2026-02",
+        "net_pkr": 14758945.0,
+        "gross_pkr": 16354500.0,
+        "discount_pkr": 1595555.0,
+        "units": 2099,
+        "order_count": 695
+      }
+    ],
+    "by_product": [
+      {
+        "product_name": "Cooler",
+        "net_pkr": 24508150.0,
+        "gross_pkr": 27330500.0,
+        "discount_pkr": 2822350.0,
+        "units": 1163,
+        "order_count": 374
+      },
+      {
+        "product_name": "Air Fryer",
+        "net_pkr": 16989300.0,
+        "gross_pkr": 18851200.0,
+        "discount_pkr": 1861900.0,
+        "units": 1096,
+        "order_count": 372
+      },
+      {
+        "product_name": "Headphones",
+        "net_pkr": 8948950.0,
+        "gross_pkr": 9968000.0,
+        "discount_pkr": 1019050.0,
+        "units": 1120,
+        "order_count": 391
+      },
+      {
+        "product_name": "Fan",
+        "net_pkr": 8521250.0,
+        "gross_pkr": 9426500.0,
+        "discount_pkr": 905250.0,
+        "units": 1109,
+        "order_count": 377
+      },
+      {
+        "product_name": "Webcam",
+        "net_pkr": 7394535.0,
+        "gross_pkr": 8205200.0,
+        "discount_pkr": 810665.0,
+        "units": 1124,
+        "order_count": 371
+      },
+      {
+        "product_name": "Blender",
+        "net_pkr": 6166080.0,
+        "gross_pkr": 6848000.0,
+        "discount_pkr": 681920.0,
+        "units": 1070,
+        "order_count": 366
+      },
+      {
+        "product_name": "Speaker",
+        "net_pkr": 5486320.0,
+        "gross_pkr": 6148800.0,
+        "discount_pkr": 662480.0,
+        "units": 1098,
+        "order_count": 360
+      },
+      {
+        "product_name": "Keyboard",
+        "net_pkr": 5063280.0,
+        "gross_pkr": 5625600.0,
+        "discount_pkr": 562320.0,
+        "units": 1172,
+        "order_count": 400
+      },
+      {
+        "product_name": "Kettle",
+        "net_pkr": 4165805.0,
+        "gross_pkr": 4637100.0,
+        "discount_pkr": 471295.0,
+        "units": 1131,
+        "order_count": 376
+      },
+      {
+        "product_name": "Earbuds",
+        "net_pkr": 3864095.0,
+        "gross_pkr": 4269800.0,
+        "discount_pkr": 405705.0,
+        "units": 1154,
+        "order_count": 394
+      },
+      {
+        "product_name": "Lamp",
+        "net_pkr": 3078400.0,
+        "gross_pkr": 3411200.0,
+        "discount_pkr": 332800.0,
+        "units": 1066,
+        "order_count": 358
+      },
+      {
+        "product_name": "Mouse",
+        "net_pkr": 2322195.0,
+        "gross_pkr": 2573700.0,
+        "discount_pkr": 251505.0,
+        "units": 1119,
+        "order_count": 366
+      }
+    ],
+    "by_city": [
+      {
+        "city": "Karachi",
+        "net_pkr": 20130195.0,
+        "gross_pkr": 22402000.0,
+        "discount_pkr": 2271805.0,
+        "units": 2757,
+        "order_count": 922
+      },
+      {
+        "city": "Multan",
+        "net_pkr": 20064055.0,
+        "gross_pkr": 22355100.0,
+        "discount_pkr": 2291045.0,
+        "units": 2725,
+        "order_count": 908
+      },
+      {
+        "city": "Peshawar",
+        "net_pkr": 19368995.0,
+        "gross_pkr": 21540400.0,
+        "discount_pkr": 2171405.0,
+        "units": 2775,
+        "order_count": 925
+      },
+      {
+        "city": "Lahore",
+        "net_pkr": 18889125.0,
+        "gross_pkr": 20901700.0,
+        "discount_pkr": 2012575.0,
+        "units": 2693,
+        "order_count": 902
+      },
+      {
+        "city": "Islamabad",
+        "net_pkr": 18055990.0,
+        "gross_pkr": 20096400.0,
+        "discount_pkr": 2040410.0,
+        "units": 2472,
+        "order_count": 848
+      }
+    ],
+    "by_category": [
+      {
+        "category": "Cooling",
+        "net_pkr": 33029400.0,
+        "gross_pkr": 36757000.0,
+        "discount_pkr": 3727600.0,
+        "units": 2272,
+        "order_count": 751
+      },
+      {
+        "category": "Kitchen",
+        "net_pkr": 27321185.0,
+        "gross_pkr": 30336300.0,
+        "discount_pkr": 3015115.0,
+        "units": 3297,
+        "order_count": 1114
+      },
+      {
+        "category": "Audio",
+        "net_pkr": 18299365.0,
+        "gross_pkr": 20386600.0,
+        "discount_pkr": 2087235.0,
+        "units": 3372,
+        "order_count": 1145
+      },
+      {
+        "category": "Office",
+        "net_pkr": 17858410.0,
+        "gross_pkr": 19815700.0,
+        "discount_pkr": 1957290.0,
+        "units": 4481,
+        "order_count": 1495
+      }
+    ],
+    "by_channel": [
+      {
+        "channel": "Online",
+        "net_pkr": 48322790.0,
+        "gross_pkr": 53746200.0,
+        "discount_pkr": 5423410.0,
+        "units": 6726,
+        "order_count": 2231
+      },
+      {
+        "channel": "Store",
+        "net_pkr": 48185570.0,
+        "gross_pkr": 53549400.0,
+        "discount_pkr": 5363830.0,
+        "units": 6696,
+        "order_count": 2274
+      }
+    ],
+    "status_breakdown": [
+      {
+        "status": "Cancelled",
+        "order_count": 210,
+        "units": 638,
+        "gross_pkr": 4992700.0,
+        "discount_pkr": 514725.0,
+        "net_pkr": 4477975.0
+      },
+      {
+        "status": "Completed",
+        "order_count": 4505,
+        "units": 13422,
+        "gross_pkr": 107295600.0,
+        "discount_pkr": 10787240.0,
+        "net_pkr": 96508360.0
+      },
+      {
+        "status": "Returned",
+        "order_count": 285,
+        "units": 844,
+        "gross_pkr": 7226000.0,
+        "discount_pkr": 785145.0,
+        "net_pkr": 6440855.0
+      }
+    ]
+  },
+  "products": {
+    "total": 12,
+    "categories": 4,
+    "units_by_product_completed": [
+      {
+        "product_name": "Keyboard",
+        "units": 1172
+      },
+      {
+        "product_name": "Cooler",
+        "units": 1163
+      },
+      {
+        "product_name": "Earbuds",
+        "units": 1154
+      },
+      {
+        "product_name": "Kettle",
+        "units": 1131
+      },
+      {
+        "product_name": "Webcam",
+        "units": 1124
+      },
+      {
+        "product_name": "Headphones",
+        "units": 1120
+      },
+      {
+        "product_name": "Mouse",
+        "units": 1119
+      },
+      {
+        "product_name": "Fan",
+        "units": 1109
+      },
+      {
+        "product_name": "Speaker",
+        "units": 1098
+      },
+      {
+        "product_name": "Air Fryer",
+        "units": 1096
+      },
+      {
+        "product_name": "Blender",
+        "units": 1070
+      },
+      {
+        "product_name": "Lamp",
+        "units": 1066
+      }
+    ]
+  },
+  "reviews": {
+    "total": 1200,
+    "category_counts": {
+      "Positive Feedback": 639,
+      "Delivery": 190,
+      "Product Defect": 184,
+      "Billing": 102,
+      "Order Fulfillment": 85
+    },
+    "needs_review_count": 0,
+    "defect_rates": [
+      {
+        "product_name": "Earbuds",
+        "defect_reviews": 37,
+        "total_reviews": 112,
+        "rate_pct": 33.0357
+      },
+      {
+        "product_name": "Mouse",
+        "defect_reviews": 20,
+        "total_reviews": 97,
+        "rate_pct": 20.6186
+      },
+      {
+        "product_name": "Headphones",
+        "defect_reviews": 22,
+        "total_reviews": 118,
+        "rate_pct": 18.6441
+      },
+      {
+        "product_name": "Speaker",
+        "defect_reviews": 14,
+        "total_reviews": 91,
+        "rate_pct": 15.3846
+      },
+      {
+        "product_name": "Cooler",
+        "defect_reviews": 14,
+        "total_reviews": 99,
+        "rate_pct": 14.1414
+      },
+      {
+        "product_name": "Air Fryer",
+        "defect_reviews": 12,
+        "total_reviews": 88,
+        "rate_pct": 13.6364
+      },
+      {
+        "product_name": "Blender",
+        "defect_reviews": 13,
+        "total_reviews": 103,
+        "rate_pct": 12.6214
+      },
+      {
+        "product_name": "Lamp",
+        "defect_reviews": 13,
+        "total_reviews": 106,
+        "rate_pct": 12.2642
+      },
+      {
+        "product_name": "Kettle",
+        "defect_reviews": 13,
+        "total_reviews": 109,
+        "rate_pct": 11.9266
+      },
+      {
+        "product_name": "Keyboard",
+        "defect_reviews": 11,
+        "total_reviews": 93,
+        "rate_pct": 11.828
+      },
+      {
+        "product_name": "Webcam",
+        "defect_reviews": 8,
+        "total_reviews": 79,
+        "rate_pct": 10.1266
+      },
+      {
+        "product_name": "Fan",
+        "defect_reviews": 7,
+        "total_reviews": 105,
+        "rate_pct": 6.6667
+      }
+    ],
+    "defect_reported_order_rates": [
+      {
+        "product_name": "Earbuds",
+        "defect_reported_orders": 37,
+        "completed_orders": 394,
+        "defect_reported_order_rate_pct": 9.3909
+      },
+      {
+        "product_name": "Headphones",
+        "defect_reported_orders": 22,
+        "completed_orders": 391,
+        "defect_reported_order_rate_pct": 5.6266
+      },
+      {
+        "product_name": "Mouse",
+        "defect_reported_orders": 20,
+        "completed_orders": 366,
+        "defect_reported_order_rate_pct": 5.4645
+      },
+      {
+        "product_name": "Speaker",
+        "defect_reported_orders": 14,
+        "completed_orders": 360,
+        "defect_reported_order_rate_pct": 3.8889
+      },
+      {
+        "product_name": "Cooler",
+        "defect_reported_orders": 14,
+        "completed_orders": 374,
+        "defect_reported_order_rate_pct": 3.7433
+      },
+      {
+        "product_name": "Lamp",
+        "defect_reported_orders": 13,
+        "completed_orders": 358,
+        "defect_reported_order_rate_pct": 3.6313
+      },
+      {
+        "product_name": "Blender",
+        "defect_reported_orders": 13,
+        "completed_orders": 366,
+        "defect_reported_order_rate_pct": 3.5519
+      },
+      {
+        "product_name": "Kettle",
+        "defect_reported_orders": 13,
+        "completed_orders": 376,
+        "defect_reported_order_rate_pct": 3.4574
+      },
+      {
+        "product_name": "Air Fryer",
+        "defect_reported_orders": 12,
+        "completed_orders": 372,
+        "defect_reported_order_rate_pct": 3.2258
+      },
+      {
+        "product_name": "Keyboard",
+        "defect_reported_orders": 11,
+        "completed_orders": 400,
+        "defect_reported_order_rate_pct": 2.75
+      },
+      {
+        "product_name": "Webcam",
+        "defect_reported_orders": 8,
+        "completed_orders": 371,
+        "defect_reported_order_rate_pct": 2.1563
+      },
+      {
+        "product_name": "Fan",
+        "defect_reported_orders": 7,
+        "completed_orders": 377,
+        "defect_reported_order_rate_pct": 1.8568
+      }
+    ]
+  }
+}

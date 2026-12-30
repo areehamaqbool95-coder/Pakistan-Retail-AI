@@ -1,0 +1,13 @@
+order_id,order_date,city,product_id,units,discount_pct,channel,status
+1,2026-01-05,Karachi,1,2,10,Online,Completed
+1,2026-01-05,Karachi,1,2,10,Online,Completed
+2,2026-01-06,Lahore,2,1,0,Store,Returned
+2,2026-01-06,Lahore,2,3,0,Store,Cancelled
+3,2026-01-07,Islamabad,1,-5,0,Online,Completed
+4,2026-01-08,Multan,1,2,0,Online,UnknownStatus
+5,2026-01-09,Peshawar,1,2,150,Online,Completed
+6,2026-02-01,NotACity,1,1,0,Online,Completed
+7,2026-02-02,Karachi,99,1,0,Online,Completed
+8,not-a-date,Karachi,1,1,0,Online,Completed
+9,2026-02-03,Karachi,1,2,5,Online,Completed
+10,2026-02-04,Lahore,2,3,10,Store,Completed

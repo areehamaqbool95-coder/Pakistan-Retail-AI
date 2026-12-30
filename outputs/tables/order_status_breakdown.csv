@@ -1,0 +1,4 @@
+status,order_count,units,gross_pkr,discount_pkr,net_pkr
+Cancelled,210,638,4992700.0,514725.0,4477975.0
+Completed,4505,13422,107295600.0,10787240.0,96508360.0
+Returned,285,844,7226000.0,785145.0,6440855.0

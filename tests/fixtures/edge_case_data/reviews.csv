@@ -1,0 +1,5 @@
+review_id,order_id,review_text
+1,1,"Great product, very happy."
+2,9,The product stopped working after two days.
+3,9999,This review points at an order that does not exist.
+4,1,I was charged twice for this order.

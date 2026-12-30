@@ -1,0 +1,11 @@
+# Runtime dependencies - pinned for reproducibility (Python 3.10/3.12)
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pandas==2.2.3
+numpy==1.26.4
+matplotlib==3.9.4
+pydantic==2.10.4
+python-dotenv==1.0.1
+chromadb==0.5.23
+onnxruntime==1.19.2
+tokenizers==0.20.3

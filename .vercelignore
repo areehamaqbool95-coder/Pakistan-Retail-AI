@@ -1,0 +1,15 @@
+.venv
+.git
+.github
+tests
+docs
+reference
+node_modules
+__pycache__
+*.pyc
+.pytest_cache
+outputs/chroma_db
+outputs/tables
+outputs/quarantined_orders.csv
+requirements-dev.txt
+requirements-llm-optional.txt

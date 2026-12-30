@@ -1,0 +1,245 @@
+"""FastAPI backend - native ASGI `app`, no Mangum adapter needed on Vercel's
+Python runtime. Single shared service layer: every route reads from the
+same lazily-built, process-cached MultiAgentOrchestrator (src/task3_agents)
+so the pipeline/RAG index is never rebuilt or written to disk on a request
+path (see src/task1_analytics.run_pipeline(write_outputs=...)).
+"""
+
+from __future__ import annotations
+
+import sys
+import threading
+import time
+import traceback
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from src.config import BASE_DIR, IS_SERVERLESS, OUTPUT_DIR, RAG_BACKEND, RAG_TOP_K_MAX
+from src.revenue import apply_filters, group_net_by, revenue_summary
+from src.schemas import ALLOWED_CITIES, ALLOWED_STATUSES
+
+app = FastAPI(title="Pakistan Retail AI", version="1.0.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
+)
+
+# Local-dev convenience only (serves prebuilt chart PNGs / classified CSV at
+# /outputs/*). On Vercel these are plain static files served automatically
+# outside the /api/* rewrite, so this mount is never hit there.
+if not IS_SERVERLESS and OUTPUT_DIR.exists():
+    app.mount("/outputs", StaticFiles(directory=str(OUTPUT_DIR)), name="outputs")
+
+_state_lock = threading.Lock()
+_orchestrator = None
+_init_error: str | None = None
+_init_started_at: float | None = None
+
+
+def get_orchestrator():
+    global _orchestrator, _init_error, _init_started_at
+    if _orchestrator is not None:
+        return _orchestrator
+    with _state_lock:
+        if _orchestrator is not None:
+            return _orchestrator
+        _init_started_at = time.time()
+        try:
+            from src.task3_agents import MultiAgentOrchestrator
+
+            _orchestrator = MultiAgentOrchestrator(write_outputs=not IS_SERVERLESS)
+            _init_error = None
+            return _orchestrator
+        except Exception as e:  # noqa: BLE001
+            _init_error = f"{type(e).__name__}: {e}"
+            traceback.print_exc()
+            raise
+
+
+def _error_response(status_code: int, message: str) -> JSONResponse:
+    return JSONResponse(status_code=status_code, content={"error": message})
+
+
+# ---------------------------------------------------------------- schemas --
+class ClassifyRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=2000)
+
+
+class RagRequest(BaseModel):
+    query: str = Field(..., min_length=1, max_length=1000)
+    top_k: int = Field(default=4, ge=1, le=RAG_TOP_K_MAX)
+
+
+class AskRequest(BaseModel):
+    query: str = Field(..., min_length=1, max_length=1000)
+
+
+# ------------------------------------------------------------------ health --
+@app.get("/api/health")
+def health():
+    ready = _orchestrator is not None
+    if _init_error:
+        return JSONResponse(
+            status_code=503,
+            content={
+                "status": "degraded",
+                "ready": False,
+                "rag_backend": RAG_BACKEND,
+                "error": _init_error,
+            },
+        )
+    return {
+        "status": "ok" if ready else "starting",
+        "ready": ready,
+        "rag_backend": RAG_BACKEND,
+        "serverless": IS_SERVERLESS,
+    }
+
+
+# --------------------------------------------------------------- analytics --
+@app.get("/api/analytics")
+def get_analytics(
+    city: str | None = Query(default=None),
+    status: str | None = Query(default=None),
+    channel: str | None = Query(default=None),
+    product_id: int | None = Query(default=None),
+    category: str | None = Query(default=None),
+    month: str | None = Query(default=None, description="YYYY-MM"),
+):
+    try:
+        orch = get_orchestrator()
+    except Exception as e:
+        return _error_response(503, f"Analytics engine unavailable: {e}")
+
+    if city and city not in ALLOWED_CITIES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unknown city '{city}'. Valid: {sorted(ALLOWED_CITIES)}",
+        )
+    if status and status not in ALLOWED_STATUSES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unknown status '{status}'. Valid: {sorted(ALLOWED_STATUSES)}",
+        )
+
+    base = orch.merged
+    if any([city, status, channel, product_id, category, month]):
+        filtered = apply_filters(
+            base,
+            status=status,
+            channel=channel,
+            city=city,
+            product_id=product_id,
+            category=category,
+            month=month,
+        )
+        realized_only = status is None
+        return {
+            "filters": {
+                "city": city,
+                "status": status,
+                "channel": channel,
+                "product_id": product_id,
+                "category": category,
+                "month": month,
+            },
+            "summary": revenue_summary(filtered, realized_only=realized_only),
+            "by_product": group_net_by(
+                filtered, "product_name", realized_only=realized_only
+            ),
+            "by_city": group_net_by(filtered, "city", realized_only=realized_only),
+            "by_month": group_net_by(filtered, "month", realized_only=realized_only),
+        }
+
+    return orch.analytics
+
+
+@app.get("/api/complaints")
+def get_complaints():
+    try:
+        orch = get_orchestrator()
+    except Exception as e:
+        return _error_response(503, f"Analytics engine unavailable: {e}")
+    return {
+        "category_counts": orch.analytics["reviews"]["category_counts"],
+        "needs_review_count": orch.analytics["reviews"]["needs_review_count"],
+        "defect_rates": orch.analytics["reviews"]["defect_rates"],
+        "defect_reported_order_rates": orch.analytics["reviews"][
+            "defect_reported_order_rates"
+        ],
+    }
+
+
+# -------------------------------------------------------------- classify --
+@app.post("/api/classify")
+def classify(req: ClassifyRequest):
+    from src.task1_classifier import classify_text
+
+    r = classify_text(req.text)
+    return {
+        "category": r.category,
+        "needs_review": r.needs_review,
+        "confidence_level": r.confidence_level,
+        "method": r.method,
+        "matched_rules": r.matched_rules,
+        "candidate_categories": r.candidate_categories,
+        "rationale": r.rationale,
+    }
+
+
+# -------------------------------------------------------------------- rag --
+@app.post("/api/rag")
+def rag(req: RagRequest):
+    try:
+        orch = get_orchestrator()
+    except Exception as e:
+        return _error_response(503, f"Knowledge engine unavailable: {e}")
+    try:
+        return orch.rag.answer(req.query, top_k=req.top_k)
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+        return _error_response(500, "Unexpected error answering the policy question.")
+
+
+# -------------------------------------------------------------------- ask --
+@app.post("/api/ask")
+def ask(req: AskRequest):
+    try:
+        orch = get_orchestrator()
+    except Exception as e:
+        return _error_response(503, f"Multi-agent system unavailable: {e}")
+    try:
+        r = orch.handle(req.query)
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+        return _error_response(500, "Unexpected error processing the request.")
+    return {
+        "query": r.query,
+        "routed_to": r.routed_to,
+        "entities": r.entities,
+        "answer": r.answer,
+        "citations": r.citations,
+        "trace": r.trace,
+        "warnings": r.warnings,
+    }
+
+
+# --------------------------------------------------------------- frontend --
+@app.get("/")
+def serve_index():
+    """Local-dev convenience only; on Vercel, index.html is served as a
+    static asset and this route is never reached (rewrites only cover
+    /api/*)."""
+    index_path = BASE_DIR / "index.html"
+    if index_path.exists():
+        return FileResponse(index_path)
+    raise HTTPException(status_code=404, detail="index.html not found")

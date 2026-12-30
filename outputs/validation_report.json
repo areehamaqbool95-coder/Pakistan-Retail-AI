@@ -1,0 +1,50 @@
+{
+  "raw_order_rows": 5015,
+  "exact_duplicate_rows_removed": 15,
+  "conflicting_duplicate_order_ids_quarantined": 0,
+  "invalid_rows_quarantined": 0,
+  "cleaned_order_rows": 5000,
+  "status_counts": {
+    "Completed": 4505,
+    "Returned": 285,
+    "Cancelled": 210
+  },
+  "channel_counts": {
+    "Store": 2519,
+    "Online": 2481
+  },
+  "city_counts": {
+    "Peshawar": 1033,
+    "Lahore": 1008,
+    "Multan": 1008,
+    "Karachi": 1004,
+    "Islamabad": 947
+  },
+  "null_counts_raw": {
+    "order_id": 0,
+    "order_date": 0,
+    "city": 0,
+    "product_id": 0,
+    "units": 0,
+    "discount_pct": 0,
+    "channel": 0,
+    "status": 0
+  },
+  "date_min": "2026-01-01",
+  "date_max": "2026-06-30",
+  "products_total": 12,
+  "product_categories": 4,
+  "reviews_total": 1200,
+  "reviews_unique_ids": 1200,
+  "orphan_reviews": 0,
+  "duplicate_review_ids": 0,
+  "issues": [
+    {
+      "severity": "warning",
+      "scope": "orders",
+      "code": "exact_duplicate_rows",
+      "message": "Removed 15 exact duplicate order rows (all columns identical).",
+      "count": 15
+    }
+  ]
+}
